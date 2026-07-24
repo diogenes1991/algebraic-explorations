@@ -1,7 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage{graphicx,subcaption}
 \usepackage{hyperref}
+\graphicspath{{../}}
 
 \newtheorem{remark}{Remark}
 
@@ -211,6 +213,104 @@ at a fixed point (a superstable cycle); $r=4$ makes $f_r$ surjective on $[0,1]$
 physically meaningful range $[0,4]$ but satisfies the polynomial equations,
 which do not know about interval constraints.
 \end{remark}
+
+%======================================================================
+\section{Why disentangling is guaranteed: a Galois sketch}
+\label{sec:galois}
+%======================================================================
+
+The elimination algorithm of Section~\ref{sec:elimination} always terminates
+with a polynomial in $r$ alone.  That outcome might look like a lucky accident of
+the specific polynomials involved, but it follows from a single structural
+observation: the bifurcation condition $N(x,r)=0$ is, at its core, a condition
+on $r$ that merely \emph{appears} to depend on $x$.
+
+\paragraph{The orbit multiplier is the same at every cycle point.}
+Let $x_0,x_1,\ldots,x_{m-1}$ (with $x_{k+1}=f_r(x_k)$, indices mod~$m$) be
+the points of a period-$m$ orbit.  By the chain rule:
+\[
+  (f_r^m)'(x_i)
+    = \prod_{k=0}^{m-1} f_r'(x_{i+k})
+    = \prod_{k=0}^{m-1} f_r'(x_k)
+    =: \lambda,
+\]
+since the right-hand product runs over the same $m$ elements regardless of the
+starting index~$i$.  For $f_r(x)=rx(1-x)$, so $f_r'(x)=r(1-2x)$:
+\begin{equation}
+\label{eq:lambda}
+  \lambda = r^m \prod_{k=0}^{m-1}(1-2x_k).
+\end{equation}
+Every cycle point gives the same $\lambda$.  The bifurcation condition
+$N(\xi,r)=\lambda(r)+1=0$ therefore says that the orbit multiplier crossed
+$-1$ --- a condition on $r$, not on which cycle point $\xi$ we happened to
+evaluate at.
+
+\paragraph{The multiplier lies in $\mathbb{Z}[r]$.}
+Expression~\eqref{eq:lambda} is unchanged by any permutation of
+$x_0,\ldots,x_{m-1}$: it is a \emph{symmetric} polynomial in the cycle
+points.  By the \textbf{fundamental theorem of symmetric polynomials}, every
+symmetric polynomial in the roots of a monic polynomial $T(x)$ is expressible
+as a polynomial in its elementary symmetric polynomials $e_1,\ldots,e_m$.  By
+Vieta's formulas, $e_j$ equals (up to sign) the coefficient of $x^{m-j}$ in
+$T(x,r)$ divided by the leading coefficient; since $T\in\mathbb{Z}[r][x]$,
+these are all in $\mathbb{Z}[r]$.  Therefore
+\[
+  \lambda(r)\in\mathbb{Z}[r].
+\]
+
+\paragraph{Galois framing.}
+Let $K=\mathbb{Q}(r)$ (rational functions in~$r$) and let $L$ be the splitting
+field of $T(x,r)$ over~$K$.  The Galois group $G=\operatorname{Gal}(L/K)$
+acts on the roots $\xi_1,\ldots,\xi_m$ of~$T$ by field automorphisms.
+Within any irreducible factor of $T$ over~$K$, this action is
+\emph{transitive}: every root can be taken to every other by some $\sigma\in
+G$.
+
+Every $\sigma\in G$ sends $\lambda=r^m\prod(1-2\xi_k)$ to the same product
+with the $\xi_k$ permuted, so $\sigma(\lambda)=\lambda$: the multiplier is
+fixed by the full Galois group.  By the Galois correspondence, a quantity
+fixed by~$G$ belongs to $L^G=K=\mathbb{Q}(r)$ --- a second route to the
+conclusion $\lambda(r)\in\mathbb{Q}(r)$.  The structure behind this is
+transparent: $\lambda$ is Galois-invariant precisely because it is a
+\emph{symmetric} function of the orbit, and the Galois group acts on cycle
+points by permutations.
+
+\paragraph{The resultant is a perfect power.}
+The resultant of $T(x,r)$ and $N(x,r)$ in $x$ collects the evaluations of $N$
+at all roots of~$T$:
+\begin{equation}
+\label{eq:res-power}
+  \operatorname{Res}_x\!\bigl(T(\cdot,r),\,N(\cdot,r)\bigr)
+    = \operatorname{lc}(T)^{\deg_x N}
+      \prod_{i=1}^{m}N(\xi_i,r)
+    = \operatorname{lc}(T)^{\deg_x N}\cdot\bigl(\lambda(r)+1\bigr)^m.
+\end{equation}
+The bifurcation polynomial $R(r)$ is the primitive part of $\lambda(r)+1$
+after removing the trivial roots $r=\pm2,4$.  The $m$-th power in
+\eqref{eq:res-power} is a bookkeeping artifact: the resultant counts each
+$N(\xi_i,r)$ once per cycle representative, but all $m$ values are equal.
+The Euclidean ladder cancels this redundancy step by step.
+
+\paragraph{When does disentangling fail?}
+The argument hinges on the quantity being set to zero being
+\emph{Galois-invariant} --- a symmetric function of the cycle points.  The
+orbit multiplier $\lambda$ qualifies because it is a cyclic product over all
+orbit elements.
+
+The individual $x$-coordinates of cycle points are \emph{not}
+Galois-invariant.  Each $\xi_i$ is a root of $T(x,r)$, which is generically
+irreducible over $\mathbb{Q}(r)$, so $\xi_i\notin\mathbb{Q}(r)$;
+equivalently, $G$ acts transitively on the $\xi_k$ and therefore no single
+$\xi_i$ is fixed by $G$.  A condition ``at which $x$ does the cycle
+land?'' simply reproduces $T$ and encodes genuinely bivariate information
+that cannot be collapsed to $r$ alone.
+
+More generally: any condition phrased in terms of individual orbit
+coordinates --- rather than symmetric or otherwise Galois-invariant
+combinations --- resists clean elimination.  The class of conditions that
+\emph{do} disentangle includes orbit multipliers, traces and determinants of
+the Jacobian, Newton power sums $\sum_k x_k^j$ of the orbit, and any
+function invariant under the symmetry group of the cycle.
 
 %======================================================================
 \section{The Feigenbaum constant}
@@ -558,6 +658,56 @@ significant win.  One could, in principle, run the entire elimination in the
 $c$-parametrization (i.e., work with $g_c$ directly) and avoid the redundant
 factor altogether.
 \end{remark}
+
+\subsection{The straightened bifurcation diagram}
+\label{sec:straightened}
+
+The conjugacy~\eqref{eq:conjugacy} can be applied directly to numerically
+computed orbit data.  Figure~\ref{fig:bifurcation} plots the logistic-map
+attractor before and after the transform for $r\in[-2,4]$.
+
+In the original coordinates (Figure~\ref{fig:bifurcation}\,a) the symmetry
+$r\mapsto2-r$ is hidden: the period-doubling cascade for $r>3$ and its
+counterpart for $r<-1$ look structurally different, and the orbit points
+dip below zero for $r<0$ with no obvious pattern.
+
+After the change of variables $t=r-1$, $z=r(\tfrac{1}{2}-x)$
+(Figure~\ref{fig:bifurcation}\,b), the hidden symmetry becomes a literal
+left-right mirror about $t=0$.  The orbit points at $r=1+t_0$ and $r=1-t_0$
+produce identical $z$-values, because both give the same Mandelbrot parameter
+$c=(1-t_0^2)/4$ and therefore the same $g_c$-orbit.  The ``two away''
+period-doubling onsets at $t=\pm2$ and the ``three away'' endpoints at
+$t=\pm3$ are equidistant from the centre by construction --- the logistic
+map's physical range $r\in[-2,4]$ is exactly the preimage of the real
+Mandelbrot segment $c\in[-2,\tfrac{1}{4}]$ under the two-to-one fold
+$c=(1-t^2)/4$.
+
+% Figures generated by feigenbaum/plot_conjugacy.py from logistic-map
+% orbit data.  No Mandelbrot iteration is used; all points come from
+% iterating f_r(x) = r*x*(1-x) and applying z = r*(1/2 - x), t = r - 1.
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{fig_logistic.png}
+  \caption{Original coordinates: orbit points $x$ vs.\ parameter $r$.
+           The symmetry about $r=1$ (dashed) is invisible; the cascades for
+           $r>3$ and $r<-1$ appear unrelated.}
+  \label{fig:logistic}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{fig_conjugated.png}
+  \caption{Mandelbrot coordinates $z=r(\tfrac{1}{2}-x)$, $t=r-1$.  The
+           same orbit data is manifestly symmetric about $t=0$ (dashed):
+           period-doubling onsets at $t=\pm2$ (dotted red) and chaotic
+           endpoints at $t=\pm3$ (dotted blue) are equidistant from the
+           centre.}
+  \label{fig:conjugated}
+\end{subfigure}
+\caption{Bifurcation diagrams of the logistic map $f_r(x)=rx(1-x)$,
+  $r\in[-2,4]$, before and after the Mandelbrot conjugacy.  Both panels
+  display the same orbit data.}
+\label{fig:bifurcation}
+\end{figure}
 
 \begin{thebibliography}{9}
 \bibitem{May1976}
