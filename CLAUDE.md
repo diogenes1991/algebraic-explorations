@@ -28,9 +28,13 @@ section.** Stay within the active hat unless told to switch.
 ```
 src/                  shared, reusable code organized by language
   frm/                FORM helper library (algexp.hrm) — globally reusable #procedures
-  cpp/ hs/ py/ m/     C++, Haskell, Python, Mathematica helpers
+  hs/                 Haskell library: Ring, Field, Localization, Polynomial, Quotient
+  py/                 Python helpers (e.g. companion-matrix algebraic extensions)
+  cpp/ m/             C++, Mathematica helpers
 <exploration>/        one directory per exploration, each with its own CLAUDE.md
   euler_products/     Euler φ / Euler-product → ζ-ratio extraction
+  feigenbaum/         logistic-map bifurcation polynomials (FORM)
+  algebraic_extensions/  Ring hierarchy and quotient rings (Haskell + Python)
 *.ipynb               standalone notebooks (Complex_Roots, Spacetime_Diagrams)
 ```
 

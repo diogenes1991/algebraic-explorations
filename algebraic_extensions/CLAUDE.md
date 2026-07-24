@@ -14,25 +14,28 @@ application: its "ladder" reduction is iterated `inject` in Q[x,r]/(C(x,r)).
 ## Layout
 
 ```
-src/hs/
+(repo root)/src/hs/
   Ring.hs          Ring + Field typeclasses; Ring Integer
   Localization.hs  Formal fractions; Field (Localization a)
   Polynomial.hs    Univariate polys over any Ring; iterated → multivariate
   Quotient.hs      Euclidean + Mod stubs (next to implement)
-src/py/
+(repo root)/src/py/
   algebraic_extension.py   Companion-matrix Q(α) = Q[x]/(m(x)) via numpy
 drivers/
   Main.hs          Smoke-test and worked examples
 ```
 
+Library code lives in the repo-wide `src/` so that other explorations
+(e.g. `feigenbaum/`) can share it.  Run everything from the repo root.
+
 ## Running
 
 ```
-# type-check all modules
-ghc -fno-code -Wall -isrc/hs drivers/Main.hs
+# type-check all modules (from repo root)
+ghc -fno-code -Wall -isrc/hs algebraic_extensions/drivers/Main.hs
 
 # run driver
-ghci -v0 -isrc/hs drivers/Main.hs -e main
+ghci -v0 -isrc/hs algebraic_extensions/drivers/Main.hs -e main
 
 # python
 python3 src/py/algebraic_extension.py
