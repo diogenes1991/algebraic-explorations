@@ -20,6 +20,9 @@ whose roots are the new bifurcation values.
 
 ```
 feigenbaum.frm              FORM driver (uses library from ../src/frm/algexp.hrm)
+polydivide.hrm              experimental FORM polynomial-division helpers
+polydivide_test.frm         FORM source-of-truth tests for quotient routines
+PolynomialLadder.hs         Haskell PoC using shared polynomial machinery
 tex/main.tex                pedagogical writeup of the method
 CLAUDE.md                   this file
 ```
@@ -28,6 +31,13 @@ CLAUDE.md                   this file
 
 ```
 cd feigenbaum && form feigenbaum.frm
+
+# quotient-routine FORM tests
+cd feigenbaum && form polydivide_test.frm
+
+# Haskell PoC against polydivide_test.frm Test 1
+ghc -fno-code -Wall -isrc/hs feigenbaum/PolynomialLadder.hs
+ghci -v0 -isrc/hs feigenbaum/PolynomialLadder.hs -e main
 ```
 
 The active invocation is `LogisticBifurcations(2,1)` which computes the 2 -> 4
@@ -61,6 +71,8 @@ are expensive --- the symbolic expressions grow as $O(2^{2m})$ in degree.
   the code cross-reduces them to eliminate $x$.
 - The "ladder" phase alternates: use $N$ to reduce $P$, then the result to
   reduce $N$, etc. --- essentially the Euclidean algorithm in $x$ over
-  $\mathbb{Z}[r]$.
+  $\mathbb{Z}[r]$.  The Haskell PoC models the small quotient test as explicit
+  division in the chosen variable (`z`), treating `c` as coefficient data; this
+  variable choice is part of the operation, not metadata to infer later.
 - Trivial roots $r = \pm 2, 4$ are stripped at each reduction step.  These
   correspond to degenerate/superstable cases that appear generically.

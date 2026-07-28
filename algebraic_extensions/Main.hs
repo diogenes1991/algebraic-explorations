@@ -12,16 +12,13 @@ g = MakeFraction 331 7
 
 -- polynomial over Q: 1/1 + (1/4)x + (1/5)x^2
 q :: Polynomial (Localization Integer)
-q = Coefficients (map (MakeFraction 1) [1, 4, 5])
+q = fromCoefficients "x" (map (MakeFraction 1) [1, 4, 5])
 
--- polynomial over Q[x] (two-variable):
--- represents (1/1) + (1/1 + 1/1·x)·y
--- i.e. an element of (Q[x])[y]
-qxy :: Polynomial (Polynomial (Localization Integer))
-qxy = Coefficients
-    [ Coefficients [MakeFraction 1 1]           -- constant term (in y): 1
-    , Coefficients [MakeFraction 1 1, MakeFraction 1 1]  -- y coefficient: 1 + x
-    ]
+-- polynomial over Q[x,y]: 1 + (1 + x)y
+qxy :: Polynomial (Localization Integer)
+qxy = constant (MakeFraction 1 1)
+      <+> variable "y"
+      <+> (variable "x" <*> variable "y")
 
 main :: IO ()
 main = do
@@ -34,5 +31,5 @@ main = do
     print q
     print (q <+> q)
     print (q <*> q)
-    putStrLn "\n--- polynomial over Q[x]  (two-variable) ---"
+    putStrLn "\n--- polynomial over Q[x,y] ---"
     print qxy

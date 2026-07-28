@@ -17,12 +17,12 @@ application: its "ladder" reduction is iterated `inject` in Q[x,r]/(C(x,r)).
 (repo root)/src/hs/
   Ring.hs          Ring + Field typeclasses; Ring Integer
   Localization.hs  Formal fractions; Field (Localization a)
-  Polynomial.hs    Univariate polys over any Ring; iterated → multivariate
-  Quotient.hs      Euclidean + Mod stubs (next to implement)
+  Polynomial.hs    Sparse multivariate polynomials with explicit variable names
+  Quotient.hs      Euclidean + Mod class sketches
 (repo root)/src/py/
   algebraic_extension.py   Companion-matrix Q(α) = Q[x]/(m(x)) via numpy
-drivers/
-  Main.hs          Smoke-test and worked examples
+Main.hs            Smoke-test and worked examples
+TestPolynomial.hs  Polynomial regression tests
 ```
 
 Library code lives in the repo-wide `src/` so that other explorations
@@ -32,27 +32,40 @@ Library code lives in the repo-wide `src/` so that other explorations
 
 ```
 # type-check all modules (from repo root)
-ghc -fno-code -Wall -isrc/hs algebraic_extensions/drivers/Main.hs
+ghc -fno-code -Wall -isrc/hs algebraic_extensions/Main.hs
 
 # run driver
-ghci -v0 -isrc/hs algebraic_extensions/drivers/Main.hs -e main
+ghci -v0 -isrc/hs algebraic_extensions/Main.hs -e main
+
+# polynomial regression tests
+ghc -fno-code -Wall -isrc/hs algebraic_extensions/TestPolynomial.hs
+ghci -v0 -isrc/hs algebraic_extensions/TestPolynomial.hs -e main
 
 # python
 python3 src/py/algebraic_extension.py
 ```
 
+## Current polynomial model
+
+`Polynomial a` is now a sparse multivariate polynomial: each term carries a monomial
+map `variable -> exponent`.  This makes the mathematical variable visible in `Show`
+and in arithmetic.  For example, `(x^2+22)(y^4-3)` is represented with mixed
+monomials `x^2 y^4`, `x^2`, `y^4`, and `1`; it is not conflated with a univariate
+list offset.
+
+Division is intentionally explicit about the reduction variable.
+`divideByVariableMonic "z" dividend divisor` performs polynomial long division in
+`z`, treating all other variables as coefficient data, and currently requires the
+divisor to be monic in the chosen variable.  This is the restricted operation needed
+for the first Feigenbaum proof-of-concept.
+
 ## What's next
 
-1. **Negation** — add `neg :: a -> a` to `Ring` (needed for subtraction and
-   hence for polynomial long division).
-2. **`Euclidean (Polynomial a)` with `Field a`** — polynomial long division;
-   leading coefficient inversion requires `a` to be a `Field`.
-3. **`Mod (Polynomial a)`** — `inject p m = remainder of p ÷ m`; for the
-   multivariate case `generator` becomes a list and `inject` is Gröbner
-   basis reduction.
-
-## Known warnings (pre-existing, from original Ring.hs)
-
-- `Wtype-defaults`: the `off` counter in `Polynomial.show` needs `:: Int`.
-- `Wname-shadowing`: `addRec` pattern vars `p`, `q` shadow outer bindings.
-- `Wincomplete-patterns`: `mulRec` has no case for `Coefficients []`.
+1. Decide how far to push non-monic division: either introduce rational-function
+   coefficients such as `Q(r)`, or keep using primitive-part/content strategies to
+   avoid coefficient-field blowup.
+2. Add a proper quotient/reduction API around `divideByVariableMonic`, making the
+   reduction variable explicit.
+3. For genuinely multivariate ideals, add a separate Gröbner-basis layer with an
+   explicit monomial order rather than pretending `Euclidean (Polynomial a)` exists
+   in full generality.

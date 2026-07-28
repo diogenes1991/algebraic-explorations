@@ -2,17 +2,22 @@ module Ring where
 
 import Prelude hiding ((<*>))
 
--- | A ring (without additive inverse for now; negation lives in a subclass
---   once we add it).  Minimal: unit, zero, (<+>), (<*>).
-class Ring a where
+-- | A ring with additive inverse.  Minimal: unit, zero, neg, (<+>), (<*>).
+--   Subtraction is derived from addition and negation.
+class Eq a => Ring a where
     unit  :: a
     zero  :: a
+    neg   :: a -> a
     (<+>) :: a -> a -> a
     (<*>) :: a -> a -> a
+
+(<->) :: Ring a => a -> a -> a
+p <-> q = p <+> neg q
 
 instance Ring Integer where
     (<+>) = (+)
     (<*>) = (*)
+    neg   = negate
     unit  = 1
     zero  = 0
 
