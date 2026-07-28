@@ -60,9 +60,10 @@ FORM helpers used by the drivers (`LowestPower`, `HighestPower`, `CoeffAt`,
   off the unit circle), used only for the truncated approximation `≈ 2.2039`.
 - Calibration: Mathar's `φ²(n)` (arXiv:1106.4038, §3.13.1), 16 published exponents —
   an independent check before trusting the code on anything new.
-- Actual target: `1/φ(n)²/n^s` — non-terminating (numerator coefficient
-  `(2p-1)/((p-1)²p²)` is not a monomial in `p`). Plan: run to enough orders, conjecture
-  the exponent sequence, cross-check against OEIS, then commit to a statement.
+- Actual target: `1/φ(n)²/n^s` — the normalized numerator coefficient
+  `(2p-1)/((p-1)²p²)` lives in `Q(p)`, so the direct `Z[p]` extraction cannot handle it
+  as-is. Plan: run a rational-function version to enough orders, conjecture the exponent
+  sequence if one stabilizes, cross-check against OEIS, then commit to a statement.
 
 ## Running (this exploration)
 

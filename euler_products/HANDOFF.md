@@ -49,35 +49,30 @@ Full extracted text of the paper is not saved anywhere persistent — if needed
 again, re-run: unzip `1106_4038v2.pdf`, `cat` the numbered `.txt` files in
 order.
 
-## 3. LaTeX writeup (started, not finished)
+## 3. LaTeX writeup (current checked-in state)
 
-**File: `euler_zeta_extraction.tex`** (in outputs, in this project's
-`/mnt/user-data/outputs/`). Contains:
-- §1: formal statement of the target identity + Euler's formula
-  (eqs. \eqref{eq:euler-minus}/\eqref{eq:euler-plus}) + informal algorithm
-  statement + relation to Selberg–Delange and plethystic log.
-- §2: Mathar's framework quoted precisely as prior art, his $\varphi^2(n)$
-  worked example reproduced (his eq. 3.79) as the validation benchmark.
-- §3: **Proposition** (proved): Bell series of $1/\varphi(n)^2$ is
-  $$B_p(x) = \frac{(p-1)^2p^2+(2p-1)x}{(p-1)^2(p^2-x)}.$$
-  Followed by a flagged remark (written honestly as "needs checking," not
-  asserted) about the $(p-1)^{-2}$-type prefactor not fitting the monomial
-  template — **this remark is now partially superseded by §5 below and
-  should be revised when the writeup is next touched.**
-- §4: next-steps list (now partly stale, see §6 here for the live version).
+**File: `tex/main.tex`** is now the authoritative writeup in this repo.
+It contains:
 
-**Not yet done:** incorporating the PoC findings (§4–5 below) into the tex,
-including the empirical confirmation of the `DEN(0)≠1` obstruction and the
-corrected understanding of why non-monomial residuals are *not* actually a
-problem in general (§5).
+- the master Euler-product identity and the two Euler moves
+  $(1-q^a)$ / $(1+q^a)$;
+- the greedy extraction algorithm and its termination criterion;
+- the comparison with Selberg--Delange and plethystic/log-stream language;
+- Mathar's framework as prior art, including the $\varphi^2(n)$ calibration
+  example;
+- the efficient log-stream variant and the integrality lemma explaining why
+  the coefficient read at each step is integral even when the raw logarithm has
+  rational coefficients;
+- the current formulation of the target $1/\varphi(n)^2/n^s$.
 
-## 4. Proof-of-concept implementations: Haskell + C++ (done, cross-validated)
+Use the notation conventions from `CLAUDE.md`: write `q=p^{-1}`, keep `s`
+visible in exponents, and present inputs as full Dirichlet summands such as
+`1/\varphi(n)^2/n^s`.
 
-**Location:** `/mnt/user-data/outputs/poc/extractor.hs`,
-`/mnt/user-data/outputs/poc/extractor.cpp` (also live at
-`/home/claude/poc/` in the sandbox this session, compiled binaries
-`extractor_hs`, `extractor_cpp` sitting there too if the same container
-persists — don't count on it persisting across sessions).
+## 4. Implementations in the repo
+
+The proof-of-concept work has been folded into checked-in files under
+`euler_products/`; do not rely on old sandbox paths from previous sessions.
 
 ### Algorithm implemented (identical in both languages)
 
@@ -191,65 +186,62 @@ analytically and empirically:
   computational step and would settle the representability question
   empirically rather than by further hand-argument.
 
-## 6. FORM implementation: not done, in progress
+## 6. FORM / Haskell / Python implementation status
 
-**File: `/mnt/user-data/outputs/poc/test1.frm`** — this is only a **syntax
-scratch test**, not the real algorithm. It checks two FORM idioms needed for
-the real port:
-1. Truncating a power series by degree in `x`: `if (count(x,1) > N) discard;`
-2. Isolating a single term/monomial and reading off its numeric coefficient
-   (via `id p=1; id x=1;` after isolating one $(u,l)$ slice).
+The current implementation set is:
 
-**Status: written but not yet run/debugged in this session** — the sandbox
-session ended before executing `test1.frm` through the `form` binary to
-confirm the syntax works as intended. This is the immediate next action.
+- `euler_product_extractor.frm` — FORM driver using the direct/dense
+  extraction path. It is useful for validation and demonstrations, but it
+  balloons in degree and hangs around order 50.
+- `log_expand.frm` — FORM demonstration of the log-stream integrality
+  mechanism.
+- `extractor_fast.hs` — efficient truncated-stream extractor for the
+  one-variable/log-stream version; this is the fast path for larger
+  truncation orders.
+- `extractor_monkey.hs` — deliberately naive Haskell reference.
+- `extractor_backend.hs` — stdin backend used by the TeX reduction generator.
+- `extract_validate.py` — Python reference/cross-validator.
+- `tex_reduction.py` — generates the LaTeX reduction, with Python or Haskell
+  backend selection.
+- `extractor.hs` and `extractor.cpp` — earlier exact sparse
+  $\mathbb{Z}[p][[x]]$ prototypes for the Mathar-style two-parameter
+  extraction benchmark.
+- `Euler_Phi_Product_Extractor.nb` — Mathematica prototype.
 
-**Design sketch for the real FORM port** (not yet written):
-- Represent NUM, DEN as `Local` polynomial expressions in symbols `p,x`.
-- Invert DEN mod $x^{N+1}$ via Newton iteration (quadratic convergence,
-  $\lceil\log_2 N\rceil$ steps): `Inv_new = Inv*(2 - DEN*Inv)`, truncate via
-  `if (count(x,1) > N) discard;` after each step.
-- $R = \mathrm{NUM}\cdot\mathrm{Inv}$, truncate.
-- Extraction loop: FORM has no native "iterate over nonzero terms of an
-  unknown polynomial," so this needs a `#do`-unrolled double loop over
-  $u=1..N$ and candidate $l=0..(\text{max degree})$, isolating each
-  $(u,l)$ slice via `if (count(x,1)!=u) discard;` /
-  `if (count(p,1)!=l) discard;`, reading the coefficient into a `$`-dollar
-  variable, and if nonzero, building and multiplying in the corresponding
-  factor. For $N=60$ this is on the order of $60\times120$ module iterations
-  — plan to first get correctness at a smaller order (e.g. $N=16$, matching
-  Mathar's published term count) before attempting the $N=60$ benchmark scale
-  used for Haskell/C++, and note honestly in the final comparison if FORM was
-  benchmarked at a different (smaller) order for engineering-time reasons.
+The important implementation lesson is now stable: the direct dense FORM path
+is not the scaling path; the log-stream/truncated-stream implementation is.
+An earlier FORM/Haskell discrepancy was caused by declaring `Zeta` as a
+non-commuting `Function` instead of a `CFunction`.
 
 ## 7. Immediate next actions (in priority order)
 
-1. Finish debugging `test1.frm` syntax, then write the real
-   `extractor.frm` per the design sketch above; get it correct at $N=16$
-   against the known Haskell/C++ output at $N=16$ (cross-validate all three
-   before trusting FORM's numbers); then decide whether to push FORM to
-   $N=60$ for a fair size/time comparison or report at reduced scale.
-2. Complete the three-way size/time comparison table (currently only
-   Haskell vs. C++ — see §4) and write it up.
-3. Extend the Haskell/C++ PoC (or a variant) to work over $\mathbb{Q}(p)$
-   rather than $\mathbb{Z}[p]$, and actually run the $1/\varphi(n)^2$
-   extraction to see what happens — this is the real open question from §5,
-   and it's now computationally tractable to just check rather than keep
-   arguing about analytically.
-4. Fold the §5 findings (corrected understanding of the obstruction,
-   empirical confirmation) into `euler_zeta_extraction.tex`, replacing the
-   too-tentative "flagged remark" in current §3 with the sharper
-   $\mathrm{DEN}(0)\neq1$ criterion and the divergence/$\zeta(1)$
-   connection.
-5. Only after (3) resolves representability one way or the other, write the
-   closed-form or infinite-product theorem for $1/\varphi(n)^2$ properly.
+1. For the actual target `1/\varphi(n)^2/n^s`, run the rational-function
+   version far enough to get a credible exponent sequence. The obstruction is
+   not "non-monomial coefficient" by itself; the real issue is that the
+   normalized numerator coefficient
+   $(2p-1)/((p-1)^2p^2)$ lives in $\mathbb{Q}(p)$ rather than
+   $\mathbb{Z}[p]$.
+2. If the resulting sequence looks structured, search OEIS and compare with
+   Mathar-style tables before stating a theorem.
+3. Update `tex/main.tex` only after the computation decides whether the target
+   has a clean finite expression, a recognizable infinite expression, or just
+   a computed truncated product.
+4. Keep FORM as a validation/demonstration backend unless a specific FORM
+   optimization is the point of the experiment; use the Haskell/Python stream
+   tooling for productive exploration.
 
 ## 8. File index
 
-| File | Location | Status |
-|---|---|---|
-| `euler_zeta_extraction.tex` | `/mnt/user-data/outputs/` | Draft, §1–2 solid, §3 remark now stale (see §3/§6 above) |
-| `extractor.hs` | `/mnt/user-data/outputs/poc/` | Working, validated, benchmarked |
-| `extractor.cpp` | `/mnt/user-data/outputs/poc/` | Working, validated, benchmarked, output matches Haskell exactly |
-| `test1.frm` | `/mnt/user-data/outputs/poc/` | Syntax scratch only, unrun |
-| Mathar PDF (project file) | `/mnt/project/1106_4038v2.pdf` | Read this session; remember it's a zip-of-jpeg/txt, not a real PDF |
+| File | Status |
+|---|---|
+| `tex/main.tex` | Authoritative writeup; current notation and target statement |
+| `euler_product_extractor.frm` | Direct FORM extractor; correct validation path, poor scaling |
+| `log_expand.frm` | FORM demo for log-stream integrality |
+| `extractor_fast.hs` | Fast truncated-stream Haskell extractor |
+| `extractor_monkey.hs` | Naive Haskell reference |
+| `extractor_backend.hs` | Haskell backend for generated TeX reductions |
+| `extract_validate.py` | Python validator/cross-checker |
+| `tex_reduction.py` | LaTeX reduction generator |
+| `extractor.hs` / `extractor.cpp` | Earlier exact sparse $\mathbb{Z}[p]$ prototypes |
+| `Euler_Phi_Product_Extractor.nb` | Mathematica prototype |
+| `CLAUDE.md` | Current working conventions for this exploration |
