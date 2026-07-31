@@ -21,7 +21,7 @@ section.** Stay within the active hat unless told to switch.
 - **Develop** — algorithms and debugging. Write and modify code (FORM, Haskell,
   Python, C++, Mathematica), run it, verify.
 
-**Current hat: Writeup.**
+**Current hat: Develop.**
 
 ## Layout
 

@@ -1,5 +1,6 @@
 #-
 #include ../src/frm/algexp.hrm
+#include greedy_extract.hrm
 
 Off Statistics;
 
@@ -18,27 +19,7 @@ $Den = 1 - q - q^2 + q^3;
 $Acc = 1;
 .sort
 
-*   Parenthesis here are necessary, otherwise the
-*   operators only hit the closest term
-*   ($-sign replacements are resolved as text replacements)
-#do i=1,20
-    $Diff`i' = `$Num' - (`$Den');
-    .sort
-
-    #call LowestPower($Diff`i',q,$Pow)
-    #call CoeffAt($Diff`i',q,$Pow,$Coeff)
-
-    #if (`$Coeff' > 0)
-        $Num = (`$Num') * (1 - q^`$Pow')^`$Coeff';
-        $Acc = (`$Acc') * Zeta(`$Pow')^`$Coeff';
-        .sort
-    #else
-        $Num = (`$Num') * (1 + q^`$Pow')^{-`$Coeff'};
-        $Acc = (`$Acc') * (Zeta({2*`$Pow'})/Zeta(`$Pow'))^{-`$Coeff'};
-        .sort
-    #endif
-
-#enddo
+#call GreedyZetaExtract($Num,$Den,20,$Acc)
 
 Local Accumulator = `$Acc';
 print;

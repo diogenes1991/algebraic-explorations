@@ -1,0 +1,65 @@
+#-
+*===========================================================================
+*   greedy_extract.hrm  --  shared zeta-peeling extraction loop
+*
+*   Local to euler_products (not repo-wide: it hardcodes the CFunction Zeta
+*   and the Euler-product peeling rule, unlike the generic algebra helpers in
+*   ../src/frm/algexp.hrm).  Shared by euler_product_extractor.frm and
+*   pointwise_transformer.frm, which each carried an identical copy of this
+*   loop before this file existed.
+*
+*       #include- greedy_extract.hrm
+*===========================================================================
+#ifndef `GREEDYEXTRACTH'
+#define GREEDYEXTRACTH "1"
+
+*---------------------------------------------------------------------------
+#procedure GreedyZetaExtract(NUM,DEN,ORDER,ACC)
+*
+*   Factor NUM(q)/DEN(q) into a product of Zeta(k) values, at most `ORDER'
+*   steps, greedily peeling the lowest-order discrepancy between NUM and DEN
+*   at each step (see tex/main.tex for the algorithm and termination
+*   criterion).
+*
+*   Preconditions: Symbol q and CFunction Zeta already declared by the
+*   includer; ../src/frm/algexp.hrm included (uses LowestPower, CoeffAt);
+*   one dummy active expression kept alive (e.g. Local dummy = 1;) so the
+*   per-term $-assignments below fire.
+*
+*   Arguments (all passed by name, FORM-style):
+*       NUM   - $-variable holding the numerator polynomial in q, e.g. $Num
+*               (overwritten in place as factors are peeled off)
+*       DEN   - $-variable holding the denominator polynomial in q, e.g. $Den
+*       ORDER - number of extraction steps to attempt (a number or $-var)
+*       ACC   - $-variable receiving the running Zeta product; must already
+*               be initialized (e.g. $Acc = 1;) before the call
+*
+*   Positive coefficient c at power k: peel (1-q^k)^c -> Zeta(k)^c.
+*   Negative coefficient c at power k: peel (1+q^k)^|c| -> (Zeta(2k)/Zeta(k))^|c|.
+*   Stops early with a "converged" message if NUM-DEN vanishes (LowestPower
+*   returns -1, i.e. a finite product).
+
+    #do GZEi=1,`ORDER'
+        $GZEDiff = (`NUM') - (`DEN');
+        $GZEPow = -1;
+        .sort
+        #call LowestPower($GZEDiff,q,$GZEPow)
+        #if (`$GZEPow' == -1)
+            #message order `GZEi': converged -- finite product
+            #breakdo
+        #endif
+        #call CoeffAt($GZEDiff,q,$GZEPow,$GZECoeff)
+        #if (`$GZECoeff' > 0)
+            `NUM' = (`NUM') * (1 - q^`$GZEPow')^`$GZECoeff';
+            `ACC' = (`ACC') * Zeta(`$GZEPow')^`$GZECoeff';
+            #message shift `GZEi': k=`$GZEPow' c=+`$GZECoeff'
+        #else
+            `NUM' = (`NUM') * (1 + q^`$GZEPow')^{-`$GZECoeff'};
+            `ACC' = (`ACC') * (Zeta({2*`$GZEPow'})/Zeta(`$GZEPow'))^{-`$GZECoeff'};
+            #message shift `GZEi': k=`$GZEPow' c=`$GZECoeff'
+        #endif
+        .sort
+    #enddo
+#endprocedure
+
+#endif

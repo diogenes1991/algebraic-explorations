@@ -27,6 +27,10 @@ sum, denominator shift → lower bound (the two "bands").
 ```
 tex/main.tex              authoritative writeup (build: pdflatex, twice for TOC/refs)
 euler_product_extractor.frm   FORM driver (naive dense; hangs ~order 50)
+pointwise_bell.hrm            T[f](1) Bell-factor lookup/combinator table (id-rules)
+pointwise_transformer.frm     FORM driver: dispatch a multiplicative f -> T[f](1) -> extract
+pointwise_test.py             e2e tests for pointwise_transformer.frm (drives real FORM)
+greedy_extract.hrm            shared zeta-peeling extraction loop (both FORM drivers above)
 log_expand.frm                FORM demo of the log-stream integrality
 extractor_fast.hs             efficient truncated-stream extractor
 extractor_monkey.hs           naive reference extractor
@@ -40,7 +44,15 @@ quora_post.md                 blog draft (gitignored: quora_*.md)
 
 FORM helpers used by the drivers (`LowestPower`, `HighestPower`, `CoeffAt`,
 `LogExpand`) live in the shared library `../src/frm/algexp.hrm` (see the repo root
-`CLAUDE.md` for the FORM include convention).
+`CLAUDE.md` for the FORM include convention). `greedy_extract.hrm` is a second,
+euler_products-local helper file (same include-guard pattern) — it isn't in the
+repo-wide library because it hardcodes the `Zeta` CFunction and the ζ-peeling rule,
+unlike the domain-agnostic algebra helpers in `algexp.hrm`.
+
+Python test harnesses use `../src/py/form_io.py` (`run_form`, `parse_messages`,
+`parse_form_poly`) for the generic run-FORM-and-scrape-`#message`-output plumbing;
+parsing a specific driver's `#message` vocabulary (e.g. `pointwise_test.py`'s
+`run_pointwise`) is local to that driver's test file, not the shared library.
 
 ## Non-obvious facts
 

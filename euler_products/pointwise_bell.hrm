@@ -1,0 +1,60 @@
+#-
+* pointwise_bell.hrm -- T[f](1) reduction table
+*
+* The transform T maps a multiplicative function f to its
+* Euler local factor evaluated at s=1:
+*
+*   sum_{n>=1} f(n)/n^s  =  prod_p NUM(q)/DEN(q),   q = p^{-1}
+*
+* id rules reduce TNum(f) -> NUM polynomial in q
+*                  TDen(f) -> DEN polynomial in q
+*
+* Compose inputs from primitives:
+*   Conv(a,b)    Dirichlet convolution (local factors multiply)
+*   Pow(Phi,n)   pre-cancelled Phi powers at s=1 (n=-1,-2)
+*
+* Usage:
+*   #include- pointwise_bell.hrm
+*   Local NumExpr = TNum(Pow(Phi,-1));
+*   Local DenExpr = TDen(Pow(Phi,-1));
+*   #call ReduceT()
+*   .sort
+*
+* v1: s=1 slice only.
+
+#ifndef `PBH'
+#define PBH "1"
+
+Symbol q;
+
+CFunction TNum, TDen;
+CFunction One, Mu, Mu2, Lambda, Dd, TwoOmega, Phi;
+CFunction Conv, Pow;
+Symbol x, y;
+
+#procedure ReduceT()
+    repeat;
+        id TNum(Pow(Phi,-1)) = 1 - q + q^3;
+        id TDen(Pow(Phi,-1)) = 1 - q - q^2 + q^3;
+        id TNum(Pow(Phi,-2)) = 1 - 2*q + q^2 + 2*q^4 - q^5;
+        id TDen(Pow(Phi,-2)) = 1 - 2*q + q^2 - q^3 + 2*q^4 - q^5;
+        id TNum(Conv(x?,y?)) = TNum(x) * TNum(y);
+        id TDen(Conv(x?,y?)) = TDen(x) * TDen(y);
+        id TNum(One) = 1;
+        id TDen(One) = 1 - q;
+        id TNum(Mu) = 1 - q;
+        id TDen(Mu) = 1;
+        id TNum(Mu2) = 1 + q;
+        id TDen(Mu2) = 1;
+        id TNum(Lambda) = 1;
+        id TDen(Lambda) = 1 + q;
+        id TNum(Dd) = 1;
+        id TDen(Dd) = (1 - q)^2;
+        id TNum(TwoOmega) = 1 + q;
+        id TDen(TwoOmega) = 1 - q;
+        id TNum(Phi) = 0;
+        id TDen(Phi) = 0;
+    endrepeat;
+#endprocedure
+
+#endif
