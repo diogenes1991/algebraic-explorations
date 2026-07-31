@@ -28,3 +28,21 @@ class Ring a => Field a where
     inv   :: a -> a
     (</>) p q = p <*> inv q
     inv p     = unit </> p
+
+instance Ring Rational where
+    (<+>) = (+)
+    (<*>) = (*)
+    neg   = negate
+    unit  = 1
+    zero  = 0
+
+instance Field Rational where
+    (</>) = (/)
+
+-- | The canonical ring homomorphism from the natural numbers into any ring:
+--   embed n as n copies of `unit` added together. This gives "multiply (or,
+--   over a Field, divide) by a small integer" for free, generically over any
+--   Ring, without needing a dedicated `fromInteger`-style method in the
+--   class itself (unlike Haskell's own Num).
+embedNat :: Ring a => Int -> a
+embedNat n = foldr (<+>) zero (replicate n unit)

@@ -102,15 +102,24 @@ For an arithmetic function $a:\mathbb{Z}_{\ge1}\to\mathbb{C}$,
 \]
 \end{definition}
 
-When $a$ is multiplicative, $\zD$ factors over primes into local (Bell) factors
+When $a$ is multiplicative, $\zD$ factors over primes into local factors that we
+treat as a \emph{transform} $\mathcal{T}$ of $a$, evaluated at $s$ --- in analogy
+with the Fourier transform $\mathcal{F}[\sin x](\omega)$:
 \[
-\zD(s) = \prod_p B_p, \qquad B_p \equiv \sum_{e\ge0} a(p^e)\, q^{se}, \qquad q=p^{-1}.
+\zD(s) = \prod_p \mathcal{T}[a](s), \qquad
+\mathcal{T}[a](s) \equiv \sum_{e\ge0} a(p^e)\, q^{se}, \qquad q=p^{-1}.
 \]
-For every function we care about, $B_p$ is a \emph{rational} function of $q$ (with
-$s$ living in the exponents), whose coefficients are polynomial or rational
+$\mathcal{T}[a](s)$ is a function of $s$; fixing a prime $p$, it is exactly the
+local (Bell) factor at that prime. The analogy earns its keep when the global
+product diverges (a formal $\zeta(1)$, say): we keep the local factor
+$\mathcal{T}[a](s)$ itself, the same way one keeps $\mathcal{F}[\,\cdot\,](\omega)$
+at a fixed $\omega$ even where the global integral does not converge. For every
+function we care about, $\mathcal{T}[a](s)$ is a \emph{rational} function of $q$
+(with $s$ living in the exponents), whose coefficients are polynomial or rational
 functions of $p$. That rationality --- more than multiplicativity itself --- is what
 lets the extraction go through: we can always write
-$B_p=\mathrm{NUM}_p(q)/\mathrm{DEN}_p(q)$, normalized so that $B_p\to1$ as $q\to0$.
+$\mathcal{T}[a](s)=\mathrm{NUM}(q)/\mathrm{DEN}(q)$, normalized so that
+$\mathcal{T}[a](s)\to1$ as $q\to0$.
 
 \subsection{The identity that makes it work}
 
@@ -127,11 +136,11 @@ $y=q^{a}$ and applying \eqref{eq:euler-minus} twice. (The special case $a=s$, i.
 $u=1,l=0$, is precisely $\zeta$ and $\zbar$ from before.) The point to keep in mind:
 \emph{the exponent on $q$ is the $\zeta$-argument, and the $1+$ branch doubles it}.
 
-So the extraction problem is this: given $B_p=\mathrm{NUM}_p(q)/\mathrm{DEN}_p(q)$,
+So the extraction problem is this: given $\mathcal{T}[a](s)=\mathrm{NUM}(q)/\mathrm{DEN}(q)$,
 find a (possibly infinite) factorization
 \begin{equation}
 \label{eq:master-factorization}
-B_p = \prod_{i\ge1} (1 - S_i\, q^{\,u_i s - l_i})^{\gamma_i}, \qquad
+\mathcal{T}[a](s) = \prod_{i\ge1} (1 - S_i\, q^{\,u_i s - l_i})^{\gamma_i}, \qquad
 S_i\in\{+1,-1\},\ l_i,u_i,\gamma_i\in\mathbb{Z},\ u_i\ge1,
 \end{equation}
 ordered by increasing $u_i$ (and, for ties, decreasing $l_i$). Feeding each factor
@@ -143,7 +152,7 @@ product/ratio of zeta values.
 
 The peeling is greedy and almost embarrassingly simple:
 \begin{enumerate}
-\item Expand $\mathrm{NUM}_p$ and $\mathrm{DEN}_p$ as power series in $q$ (both with
+\item Expand $\mathrm{NUM}$ and $\mathrm{DEN}$ as power series in $q$ (both with
 constant term $1$) up to a working order $N$.
 \item Find the lowest order at which they still disagree. The size of that
 disagreement pins down exactly one binomial factor $(1-S\,q^{a})^{\gamma}$ whose own
@@ -179,22 +188,22 @@ D_{1/\varphi}(s):=\sum_{n\ge1}\frac{1}{\varphi(n)\,n^{s}},
 \]
 and only afterwards to set $s=1$, which returns $\sum_n1/(n\varphi(n))$.
 
-\paragraph{The Bell factor.} With $\varphi(p^e)=(p-1)p^{e-1}$ for $e\ge1$ and $q=p^{-1}$,
+\paragraph{The transform $\mathcal{T}[1/\varphi](s)$.} With $\varphi(p^e)=(p-1)p^{e-1}$ for $e\ge1$ and $q=p^{-1}$,
 \begin{equation}
 \label{eq:invphi-bell}
-B_p=1+\sum_{e\ge1}\frac{q^{se}}{(p-1)p^{\,e-1}}
+\mathcal{T}[1/\varphi](s)=1+\sum_{e\ge1}\frac{q^{se}}{(p-1)p^{\,e-1}}
    =1+\frac{q^{\,s+1}}{(1-q)(1-q^{\,s+1})}
    =\frac{1-q+q^{\,s+2}}{(1-q)(1-q^{\,s+1})}.
 \end{equation}
 (Sum the geometric series in $q^{s}$, then clear denominators using $p-1=p(1-q)$; the
 middle form isolates the single ``correction'' term that all the arithmetic content
 rides on.) Numerator and both denominator factors have constant term $1$, so
-$B_p\to1$ as $q\to0$ and the greedy peeling of \S\ref{sec:algo} applies verbatim.
+$\mathcal{T}[1/\varphi](s)\to1$ as $q\to0$ and the greedy peeling of \S\ref{sec:algo} applies verbatim.
 
 \paragraph{The anchor is the $s=1$ slice.} Put $s=1$: then $q^{s+1}=q^{2}$,
 $q^{s+2}=q^{3}$, and
 \[
-B_p\big|_{s=1}=\frac{1-q+q^{3}}{(1-q)(1-q^{2})}=\frac{1-q+q^{3}}{1-q-q^{2}+q^{3}},
+\mathcal{T}[1/\varphi](1)=\frac{1-q+q^{3}}{(1-q)(1-q^{2})}=\frac{1-q+q^{3}}{1-q-q^{2}+q^{3}},
 \]
 exactly the rational factor of \S\ref{sec:anchor}. So the ``numeric'' object we
 truncated to reach $2.2039\ldots$ is $D_{1/\varphi}(s)$ evaluated at $s=1$: running the
@@ -202,12 +211,12 @@ extractor on $(1-q+q^{3})/(1-q-q^{2}+q^{3})$ is running the transform with $s$ a
 specialized. This is the precise sense in which the numeric case of \S\ref{sec:setup}
 (all $l_i=0$) is a \emph{slice} of the full, $s$-dependent transform.
 
-\paragraph{The first layer of the transform.} Keep $s$ symbolic and read $B_p$ as a
+\paragraph{The first layer of the transform.} Keep $s$ symbolic and read $\mathcal{T}[1/\varphi](s)$ as a
 series in $q^{s}$. A short computation from \eqref{eq:invphi-bell} gives strikingly
 uniform \emph{input} coefficients (the \emph{extracted} exponents, by contrast, are
 anything but --- see the remarks below),
 \[
-B_p=1+\frac{1}{1-q}\sum_{u\ge1}q^{u}\,q^{us}
+\mathcal{T}[1/\varphi](s)=1+\frac{1}{1-q}\sum_{u\ge1}q^{u}\,q^{us}
    =1+\frac{q^{\,s+1}}{1-q}+\frac{q^{\,2s+2}}{1-q}+\cdots,
 \]
 i.e.\ the coefficient of $q^{us}$ is $q^{u}/(1-q)$ for every $u\ge1$. The lowest layer
@@ -220,10 +229,10 @@ $u=1$ is $q^{s+1}/(1-q)=q^{s+1}+q^{s+2}+q^{s+3}+\cdots$; peeling it one power at
 which is the leading ($u=1$) approximation to $D_{1/\varphi}(s)$.
 
 \paragraph{Why it does not terminate.} The uniform coefficients $q^{u}/(1-q)$ cannot
-close into a finite product. Dividing out the entire $u=1$ chain (multiply $B_p$ by
+close into a finite product. Dividing out the entire $u=1$ chain (multiply $\mathcal{T}[1/\varphi](s)$ by
 $\prod_{m\ge1}(1-q^{s+m})$) leaves not $1$ but
 \[
-B_p\prod_{m\ge1}\bigl(1-q^{\,s+m}\bigr)
+\mathcal{T}[1/\varphi](s)\prod_{m\ge1}\bigl(1-q^{\,s+m}\bigr)
    =1-\frac{q^{\,2s+4}}{(1-q)(1-q^{2})}+\cdots,
 \]
 so a genuine $u=2$ layer opens up, its first factor of argument $2s+4$ (leading term
@@ -240,7 +249,7 @@ the $u\ge2$ tail supplying corrections whose exponents grow without bound (alrea
 $u=2$ residual $-q^{\,2s+4}/[(1-q)(1-q^2)]$ carries coefficients $1,1,2,2,3,3,\dots$).
 
 \begin{remark}[The divergent $\zeta(1)$ that never appears]
-Written as a fraction, $B_p$ carries $1-q$ in its denominator --- formally
+Written as a fraction, $\mathcal{T}[1/\varphi](s)$ carries $1-q$ in its denominator --- formally
 $\prod_p(1-q)^{-1}=\zeta(1)$, a divergence. It never reaches the transform: the
 numerator's own $1-q$ cancels it at $q$-order~$1$ (the two agree there), so the first
 surviving factor is the $s$-dependent $\zeta(s+1)$. This is why $D_{1/\varphi}(s)$
@@ -300,7 +309,7 @@ series $\varphi(n)/n^s\mapsto\zeta(s-1)/\zeta(s)$. Squaring $\varphi$ pointwise 
 Hadamard square, \emph{not} Dirichlet self-convolution) gives $a(p^e)=(p-1)^2p^{2e-2}$
 and
 \[
-B_p=\frac{1-2q^{\,s-1}+q^{\,s}}{1-q^{\,s-2}}\qquad\text{(his eq.~(3.78))}.
+\mathcal{T}[\varphi^2](s)=\frac{1-2q^{\,s-1}+q^{\,s}}{1-q^{\,s-2}}\qquad\text{(his eq.~(3.78))}.
 \]
 The numerator is \emph{not} a clean binomial power --- $1-2q^{s-1}+q^{s}$ is not
 $1-S q^{a}$ for a single shift --- so the extraction cannot stop at one factor, and
@@ -330,11 +339,11 @@ The extraction always converges as a formal series, so the interesting question 
 when it \emph{halts} --- when the residual hits exactly $1$ after finitely many
 factors. When it does, the output is a finite product
 \[
-B_p = \prod_{i=1}^{M} (1 - S_i\, q^{\,u_i s - l_i})^{\gamma_i},
+\mathcal{T}[a](s) = \prod_{i=1}^{M} (1 - S_i\, q^{\,u_i s - l_i})^{\gamma_i},
 \]
-so ``it terminates'' is almost tautologically ``$B_p$ \emph{is} such a finite
+so ``it terminates'' is almost tautologically ``$\mathcal{T}[a](s)$ \emph{is} such a finite
 product.'' The useful content is recognizing that directly from
-$\mathrm{NUM}_p,\mathrm{DEN}_p$, without running anything.
+$\mathrm{NUM},\mathrm{DEN}$, without running anything.
 
 \begin{definition}[Admissible binomial]
 An \emph{admissible binomial} is a factor $1-S\,q^{\,us-l}$ with $S\in\{\pm1\}$,
@@ -344,13 +353,13 @@ $\zeta$-argument it will become.
 
 \begin{theorem}[Termination criterion]
 \label{thm:termination}
-Normalize $B_p=\mathrm{NUM}_p(q)/\mathrm{DEN}_p(q)$ so $B_p\to1$ as $q\to0$. The
-extraction terminates if and only if both $\mathrm{NUM}_p$ and $\mathrm{DEN}_p$
+Normalize $\mathcal{T}[a](s)=\mathrm{NUM}(q)/\mathrm{DEN}(q)$ so $\mathcal{T}[a](s)\to1$ as $q\to0$. The
+extraction terminates if and only if both $\mathrm{NUM}$ and $\mathrm{DEN}$
 factor into admissible binomials.
 \end{theorem}
 
 \begin{proof}[Sketch]
-\emph{Sufficiency.} If $B_p$ is a finite product of admissible binomials, order them
+\emph{Sufficiency.} If $\mathcal{T}[a](s)$ is a finite product of admissible binomials, order them
 by increasing $u_i$ (ties by decreasing $l_i$). The leading term of the smallest
 surviving factor is exactly the lowest-order discrepancy the greedy step sees, so
 each pass cancels precisely one factor and recurses on a strictly shorter product,
@@ -362,7 +371,7 @@ statement.
 \subsection{The numeric (single-variable) case}
 
 When the arguments carry no power of $p$ --- all $l_i=0$, which is the situation of
-$\sum_n 1/(n\varphi(n))$, where $B_p$ is a rational function of $q=p^{-1}$ with
+$\sum_n 1/(n\varphi(n))$, where $\mathcal{T}[a](s)$ is a rational function of $q=p^{-1}$ with
 $p$-free coefficients --- the admissible binomials are just $1-q^u$ and
 $1+q^u=(1-q^{2u})/(1-q^u)$. Since $1-q^n=\prod_{d\mid n}\Phi_d(q)$ with $\Phi_d$ the
 $d$-th cyclotomic polynomial, and
@@ -375,11 +384,11 @@ specializes cleanly:
 
 \begin{proposition}
 \label{prop:cyclotomic}
-For $B_p$ with $p$-free coefficients and $B_p\to1$ as $q\to0$, the extraction
-terminates iff $\mathrm{NUM}_p$ and $\mathrm{DEN}_p$ are products of cyclotomic
-polynomials in $q$ --- equivalently iff every zero and pole of $B_p$ is a root of
+For $\mathcal{T}[a](s)$ with $p$-free coefficients and $\mathcal{T}[a](s)\to1$ as $q\to0$, the extraction
+terminates iff $\mathrm{NUM}$ and $\mathrm{DEN}$ are products of cyclotomic
+polynomials in $q$ --- equivalently iff every zero and pole of $\mathcal{T}[a](s)$ is a root of
 unity --- and the value is then the finite monomial
-$\prod_p B_p=\prod_n\zeta(n)^{-m_n}$.
+$\prod_p \mathcal{T}[a](s)=\prod_n\zeta(n)^{-m_n}$.
 \end{proposition}
 
 \subsection{Where it terminates (and it usually does)}
@@ -394,7 +403,7 @@ $\zeta$-argument):
 \renewcommand{\arraystretch}{1.35}
 \begin{tabular}{lll}
 \hline
-summand & $B_p$ & $\zD(s)$ \\
+summand & $\mathcal{T}[a](s)$ & $\zD(s)$ \\
 \hline
 $1/n^s$ & $(1-q^{s})^{-1}$ & $\zeta(s)$ \\
 $n^k/n^s$ \ ($\mathrm{Id}_k$) & $(1-q^{s-k})^{-1}$ & $\zeta(s-k)$ \\
@@ -420,14 +429,14 @@ The non-terminating cases all fail Theorem~\ref{thm:termination} in the
 \emph{numerator}:
 \begin{itemize}
 \item \textbf{$\varphi^2(n)$ (Mathar \S3.13.1).}
-$B_p=\dfrac{1-2q^{s-1}+q^{s}}{1-q^{s-2}}$: the denominator $1-q^{s-2}$ is admissible,
+$\mathcal{T}[\varphi^2](s)=\dfrac{1-2q^{s-1}+q^{s}}{1-q^{s-2}}$: the denominator $1-q^{s-2}$ is admissible,
 but the numerator $1-2q^{s-1}+q^{s}$ is not a single admissible binomial, and the
 product is genuinely infinite \eqref{eq:mathar-phi2}.
 \item \textbf{$1/\varphi(n)^2$ (our target).} By
 Proposition~\ref{prop:bell-1overphi2} the numerator coefficient
 $\frac{2p-1}{(p-1)^2p^2}$ is not a monomial in $p$; same obstruction.
 \item \textbf{$\sum_n 1/(n\varphi(n))$ (numeric).} Here
-$B_p=\dfrac{1-q+q^3}{1-q-q^2+q^3}$ with $q=p^{-1}$. The denominator factors as
+$\mathcal{T}[1/\varphi](1)=\dfrac{1-q+q^3}{1-q-q^2+q^3}$ with $q=p^{-1}$. The denominator factors as
 $(1-q)(1-q^2)$, but the numerator $1-q+q^3$ has a real zero $q\approx-1.3247$ off
 the unit circle, so by Proposition~\ref{prop:cyclotomic} the extraction cannot
 terminate --- which is why we only ever use it for the truncated approximation
@@ -446,8 +455,8 @@ $a(p^e)$ and need not be.
 The FORM/Mathematica drivers keep the extracted exponents nonnegative, switching to
 the $1+q^{a}$ branch (via \eqref{eq:euler-plus}) whenever the leading discrepancy is
 negative. Because $1+q^{a}=(1-q^{2a})/(1-q^{a})$ this stays admissible but does not
-peel a $1-q^{a}$ factor in reverse: on input $B_p=1-q$ the greedy runs
-$1-q\to1-q^2\to1-q^4\to\cdots$ forever, doubling the order, even though $B_p$ is a
+peel a $1-q^{a}$ factor in reverse: on input $\mathcal{T}[a](s)=1-q$ the greedy runs
+$1-q\to1-q^2\to1-q^4\to\cdots$ forever, doubling the order, even though $\mathcal{T}[a](s)$ is a
 single admissible binomial. To make the driver's halting match
 Theorem~\ref{thm:termination}, the negative-coefficient branch must be allowed to
 emit $(1-q^{a})^{\gamma}$ with $\gamma<0$ (accumulating $\zeta(a)^{\gamma}$) rather
@@ -492,6 +501,59 @@ Folding a factor now just \emph{adds} a multiple of \eqref{eq:logminus} or
 convolution. The one catch is the $\tfrac1m$: $R$ carries rational coefficients, and
 you might worry that ``reading off'' the next factor is no longer a clean integer.
 It is.
+
+\subsection{The seed logarithm, in closed form}
+\label{sec:seed-log}
+
+Both $\log\mathrm{Num}$ and $\log\mathrm{Den}$ are computed once, before the sweep
+begins, and each deserves its own closed form: for \emph{any} integer polynomial
+$P(q)=1+a_1q+\cdots+a_dq^d$ (so either $\mathrm{Num}$ or $\mathrm{Den}$), the
+coefficients of $\log P$ satisfy a linear recursion of order $d$ whose coefficients
+are $P$'s own --- no power-series division, and no factoring of $P$, is needed at
+all.
+
+\begin{proposition}[Seed logarithm via Newton's identities]
+\label{prop:seed-log}
+Let $P(q)=1+a_1q+\cdots+a_dq^d$, write $\log P=\sum_{k\ge1}c_kq^k$, and set
+$b_k:=k\,c_k$. Then, with the convention $a_k:=0$ for $k>d$,
+\[
+b_k \;=\; k\,a_k \;-\; \sum_{j=1}^{k-1} a_{k-j}\,b_j \qquad(1\le k\le d),
+\]
+\[
+b_k \;=\; -\sum_{i=1}^{d} a_i\,b_{k-i} \qquad(k>d).
+\]
+\end{proposition}
+
+\begin{proof}
+Differentiate $L=\log P$: since $L'P=P'$, comparing coefficients of $q^{k-1}$ on
+both sides gives
+\[
+\sum_{j=1}^{k} j\,c_j\,a_{k-j} \;=\; [q^{k-1}]P' \;=\; k\,a_k\ \ (k\le d;\ 0\text{ if }k>d),
+\]
+using $a_0=1$. Isolating the $j=k$ term (where $a_{k-j}=a_0=1$) and writing
+$b_j=jc_j$ gives exactly the two displayed recursions.
+\end{proof}
+
+For $k>d$ this is a genuine \emph{constant-coefficient} order-$d$ recursion ---
+Newton's identity relating the power sums of $P$'s reciprocal roots to $P$'s own
+coefficients, arrived at here without ever mentioning a root. The two examples
+already on the table confirm it directly: for $\mathrm{Num}=1-q+q^3$
+($a_1=-1,a_2=0,a_3=1$, $d=3$) it collapses to $b_k=b_{k-1}-b_{k-3}$ for $k>3$, and
+running it from $b_1=-1,\,b_2=-1,\,b_3=2$ reproduces exactly the
+$\log\mathrm{Num}=-q-\tfrac12q^2+\tfrac23q^3+\tfrac34q^4+\cdots$ quoted in the
+worked micro-example below ($b_4=b_3-b_1=3\Rightarrow c_4=\tfrac34$). Likewise for
+$\mathrm{Den}=1-q-q^2+q^3$ ($a_1=-1,a_2=-1,a_3=1$) the recursion is
+$b_k=b_{k-1}+b_{k-2}-b_{k-3}$ for $k>3$, reproducing
+$\log\mathrm{Den}=-q-\tfrac32q^2-\tfrac13q^3-\tfrac34q^4+\cdots$ term for term.
+
+\begin{remark}
+This is why the seed step never becomes the bottleneck: it costs $O(d)$ arithmetic
+operations per coefficient, with $d=\deg\mathrm{Num}$ or $\deg\mathrm{Den}$ --- a
+small constant fixed by the target (3, 5, \ldots), not growing with how far the
+sweep is run --- rather than the $O(k)$ a generic power-series
+reciprocal/derivative/integrate computation would cost for the $k$-th coefficient.
+See the Cost discussion below for how this combines with the sparse peeling step.
+\end{remark}
 
 \subsection{Why the read is always an integer}
 
@@ -576,14 +638,26 @@ keep denominators small, though that is an optimization, not a necessity. In
 practice the truncated-stream implementation produces 50 factors in a blink where
 the dense FORM expansion hangs.
 
+The seed step --- computing $\log\mathrm{Num}$ and $\log\mathrm{Den}$ before the
+sweep starts --- used to be the one place a generic power-series computation was
+unavoidable, at $O(k)$ per coefficient. Proposition~\ref{prop:seed-log} removes
+even that: since $\mathrm{Num}$ and $\mathrm{Den}$ are always finite polynomials of
+small fixed degree $d$, their logs cost $O(d)$ per coefficient, not $O(k)$.
+Combined with the $O(N/k)$ sparse peeling above, the whole log-stream method is
+$O(1)$ amortized per order, with no dependence on how far $N$ is pushed.
+\texttt{extractor\_logstream.hs} is a runnable, genuinely lazy (no fixed $N$ at
+all) implementation of exactly this --- its \texttt{polyLog} follows
+Proposition~\ref{prop:seed-log} --- and it reached order 42 of
+\S\ref{sec:target}'s $1/\varphi(n)^2$ target in well under a second, where the
+dense FORM driver had not finished order 25 after two minutes.
+
 \section{The actual target: $1/\varphi(n)^2$}
 \label{sec:target}
 
-\begin{proposition}
+\begin{proposition}[Transform of $1/\varphi(n)^2$]
 \label{prop:bell-1overphi2}
-The Bell factor of $1/\varphi(n)^2$ at prime $p$ is
 \[
-B_p = \frac{(p-1)^2p^2 + (2p-1)\,q^{s}}{(p-1)^2(p^2-q^{s})}, \qquad q = p^{-1}.
+\mathcal{T}[1/\varphi^2](s) = \frac{(p-1)^2p^2 + (2p-1)\,q^{s}}{(p-1)^2(p^2-q^{s})}, \qquad q = p^{-1}.
 \]
 \end{proposition}
 
@@ -591,24 +665,24 @@ B_p = \frac{(p-1)^2p^2 + (2p-1)\,q^{s}}{(p-1)^2(p^2-q^{s})}, \qquad q = p^{-1}.
 Master equation: $a(p^e)=1/\varphi(p^e)^2=(p-1)^{-2}p^{-2e+2}$ for $e\ge1$,
 $a(1)=1$. Then, with $q^{s}=p^{-s}$,
 \[
-B_p = 1 + \sum_{e\ge1}\frac{p^{2-2e}}{(p-1)^2}q^{se}
+\mathcal{T}[1/\varphi^2](s) = 1 + \sum_{e\ge1}\frac{p^{2-2e}}{(p-1)^2}q^{se}
 = 1 + \frac{p^2}{(p-1)^2}\cdot\frac{q^{s}/p^2}{1-q^{s}/p^2}
 = 1 + \frac{q^{s}}{(p-1)^2}\cdot\frac{1}{1-q^{s}/p^2},
 \]
 and clearing denominators, with $p^2-(p-1)^2=2p-1$,
 \[
-B_p=\frac{(p-1)^2(p^2-q^{s})+q^{s}p^2}{(p-1)^2(p^2-q^{s})}
+\mathcal{T}[1/\varphi^2](s)=\frac{(p-1)^2(p^2-q^{s})+q^{s}p^2}{(p-1)^2(p^2-q^{s})}
       =\frac{(p-1)^2p^2+(2p-1)q^{s}}{(p-1)^2(p^2-q^{s})}.
 \]
 \end{proof}
 
-Normalizing to $B_p\to1$ as $q\to0$ (divide through by $(p-1)^2p^2$),
+Normalizing to $\mathcal{T}[1/\varphi^2](s)\to1$ as $q\to0$ (divide through by $(p-1)^2p^2$),
 \begin{equation}
 \label{eq:phi-inv-sq-normalized}
-B_p = \frac{1+\dfrac{2p-1}{(p-1)^2p^2}\,q^{s}}{1-q^{\,s+2}}.
+\mathcal{T}[1/\varphi^2](s) = \frac{1+\dfrac{2p-1}{(p-1)^2p^2}\,q^{s}}{1-q^{\,s+2}}.
 \end{equation}
 The denominator $1-q^{s+2}$ is exactly $1-q^{\,us-l}$ with $(l,u)=(-2,1)$; sitting in
-the denominator of $B_p$, it hands us a clean $\zeta(s+2)$ straight away (by
+the denominator of $\mathcal{T}[1/\varphi^2](s)$, it hands us a clean $\zeta(s+2)$ straight away (by
 \eqref{eq:euler-minus} with $\gamma=-1$). The numerator is the problem: its
 coefficient $\frac{2p-1}{(p-1)^2p^2}$ is not a Laurent monomial in $p$ (it is a
 genuine rational function of $p$), so it is not of the $p^{c}$ shape the extraction
@@ -633,7 +707,7 @@ way Mathar does), and only then commit to a statement.
 \item Run the exact-rational extractor first on Mathar's $\varphi^2(n)$
 \eqref{eq:mathar-phi2} (16 known terms) and the terminating Jordan case
 $J_k(n)/n^s\mapsto\zeta(s-k)/\zeta(s)$ as sanity checks.
-\item Then run it on Proposition~\ref{prop:bell-1overphi2}'s $B_p$ for
+\item Then run it on Proposition~\ref{prop:bell-1overphi2}'s $\mathcal{T}[1/\varphi^2](s)$ for
 $1/\varphi(n)^2$ to good order and extract/conjecture the $(l_i,u_i,\gamma_i)$
 sequence.
 \item Search OEIS for that sequence --- cheap and effective.

@@ -28,7 +28,7 @@ section.** Stay within the active hat unless told to switch.
 ```
 src/                  shared, reusable code organized by language
   frm/                FORM helper library (algexp.hrm) — globally reusable #procedures
-  hs/                 Haskell library: Ring, Field, Localization, Polynomial, Quotient
+  hs/                 Haskell library: Ring, Field, Localization, Polynomial, Quotient, PowerSeries
   py/                 Python helpers (e.g. companion-matrix algebraic extensions)
   cpp/ m/             C++, Mathematica helpers
 <exploration>/        one directory per exploration, each with its own CLAUDE.md

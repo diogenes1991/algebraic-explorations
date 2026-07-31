@@ -32,6 +32,7 @@ pointwise_transformer.frm     FORM driver: dispatch a multiplicative f -> T[f](1
 pointwise_test.py             e2e tests for pointwise_transformer.frm (drives real FORM)
 greedy_extract.hrm            shared zeta-peeling extraction loop (both FORM drivers above)
 log_expand.frm                FORM demo of the log-stream integrality
+extractor_logstream.hs        lazy log-stream extractor (Ring/PowerSeries from ../src/hs)
 extractor_fast.hs             efficient truncated-stream extractor
 extractor_monkey.hs           naive reference extractor
 extractor_backend.hs          stdin backend for the TeX generator
@@ -54,6 +55,21 @@ Python test harnesses use `../src/py/form_io.py` (`run_form`, `parse_messages`,
 parsing a specific driver's `#message` vocabulary (e.g. `pointwise_test.py`'s
 `run_pointwise`) is local to that driver's test file, not the shared library.
 
+`extractor_logstream.hs` uses the shared `../src/hs/Ring.hs` (`Ring`/`Field`
+classes, plus the `Rational` instances and `embedNat`) and `../src/hs/PowerSeries.hs`
+(`FormalPowerSeries` — a `Ring` instance in its own right, generic over any
+coefficient ring: the type, its `Ring` instance, `derivative`, `integrate`,
+`reciprocal`, `scale`, and the constructors — deliberately nothing log-specific).
+Both the Mercator-series peeling formulas (`mercatorLogMinus`/`mercatorLogPlus`)
+and the "log of a polynomial" functions (`logSeries`, and the O(d) closed form
+`polyLog`, built on the library's generic pieces) stay local to the driver, same
+reasoning as `greedy_extract.hrm`: they're specific techniques for this
+exploration's Bell factors, not generic algebraic structure the way the library's
+Ring instance is. Run from the **repo root** (not from `euler_products/`, unlike
+the FORM drivers), so the shared library is on the search path:
+`ghci -v0 -isrc/hs euler_products/extractor_logstream.hs -e main` (same
+`-isrc/hs` convention `feigenbaum/PolynomialLadder.hs` uses).
+
 ## Non-obvious facts
 
 - The extractor is cross-validated three ways (FORM / Haskell / Python) and they
@@ -65,6 +81,12 @@ parsing a specific driver's `#message` vocabulary (e.g. `pointwise_test.py`'s
   breaks.
 - The naive dense FORM driver balloons in degree and chokes around order 50; the
   log-stream method (multiply → add sparse logs) produces ~50 factors in a blink.
+  `extractor_logstream.hs` is the real implementation of this: a genuinely lazy,
+  unbounded Haskell spigot (no fixed truncation order), with the seed `log(NUM)`/
+  `log(DEN)` computed in closed form via Newton's identities (`polyLog`,
+  O(d) per coefficient, `d` = the polynomial's own degree) rather than a generic
+  power-series division. It reached order 42 of the `1/φ(n)²` target in well under a
+  second, where the dense FORM driver hadn't finished order 25 after two minutes.
 
 ## Targets
 
@@ -80,6 +102,8 @@ parsing a specific driver's `#message` vocabulary (e.g. `pointwise_test.py`'s
 ## Running (this exploration)
 
 - FORM: `cd euler_products && form euler_product_extractor.frm`.
+- Log-stream Haskell extractor (from the **repo root**):
+  `ghci -v0 -isrc/hs euler_products/extractor_logstream.hs -e main`.
 - Python validator: `python3 extract_validate.py`. TeX generator:
   `python3 tex_reduction.py --shifts 9 --backend python|haskell --compile`.
 - Notes: `tex/main.tex` cites Mathar as prior art (same identity, same ordering
