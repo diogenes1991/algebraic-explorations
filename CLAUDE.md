@@ -35,6 +35,7 @@ src/                  shared, reusable code organized by language
   euler_products/     Euler φ / Euler-product → ζ-ratio extraction
   feigenbaum/         logistic-map bifurcation polynomials (FORM)
   algebraic_extensions/  Ring hierarchy and quotient rings (Haskell + Python)
+  agm_elliptic_product/  nested-mean limit B(1/2,3/4)/π — direct proof that h_l = g_l (SymPy + FORM)
 *.ipynb               standalone notebooks (Complex_Roots, Spacetime_Diagrams)
 ```
 
