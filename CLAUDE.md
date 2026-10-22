@@ -10,6 +10,13 @@ Each self-contained exploration lives in its own top-level directory with its **
 covers only what is true repo-wide; read the active exploration's `CLAUDE.md` for the
 details of the work at hand.
 
+## Commit messages
+
+Label every commit with the exploration's bracketed tag, following the
+existing history — e.g. `[Euler]` for `euler_products/`, `[AGMProd]` for
+`agm_elliptic_product/` — then a one-line summary, a body if needed, and
+the usual `Authored-by:` trailer on assistant-made commits.
+
 ## Working modes ("hats")
 
 Work happens under one of two hats; **the current hat is stated at the end of this
