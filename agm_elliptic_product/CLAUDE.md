@@ -3,8 +3,12 @@
 Direct proof of the termwise equality \(h_l = g_l\) left open in the author's
 Quora answer on the nested-mean recursion
 \(a_1 = 0,\ a_2 = 1,\ a_n = \sqrt{\tfrac{a_{n-1}+a_{n-2}}{2} \cdot a_{n-1}}\),
-whose limit is \(B(1/2, 3/4)/\pi\). The full write-up is `README.md`;
-this file carries notation and workflow only.
+whose limit is \(B(1/2, 3/4)/\pi\). `README.md` is the full self-contained
+write-up (the whole journey: recursion → elliptic product → evaluation →
+the \(h_l = g_l\) proof, with the eliminations staged in intermediate
+rungs); `agm_elliptic_product.tex` is the same text as a preprint-style
+paper (compile with `pdflatex` twice). This file carries notation and
+workflow only.
 
 ## Notation
 
@@ -29,8 +33,10 @@ assembled in `README.md`. Cross-verified in FORM (`DIFF = 0`).
 All Python files run from this folder and need only SymPy:
 
 - `python3 orbits.py` — numerical identification of \(F_1\) (evidence, not proof).
-- `python3 g_side_elimination.py` — writes `Pg.txt`.
-- `python3 h_side_elimination.py` — writes `Ph.txt` (~10 s).
+- `python3 g_side_elimination.py` — prints the four elimination rungs
+  (factored R1/R2/R3, per-factor resultants 256·F1² / 256·F0²); writes `Pg.txt`.
+- `python3 h_side_elimination.py` — prints the three rungs (shared
+  S = T = 16H²·s, degrees of U, factor degrees of Ph); writes `Ph.txt` (~10 s).
 - `python3 check_divisibility.py` — factors `Ph.txt`, tests every factor
   against \(F_1\) and against the numerical h-orbit.
 - `python3 sturm_check.py` — the pinning certificates; imports
