@@ -6,6 +6,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{conjecture}[theorem]{Conjecture}
@@ -30,7 +31,8 @@ work in $q=p^{-1}$, so the Dirichlet exponent $s$ stays visible in the powers of
 $q$ (and the exponent on $q$ is exactly the $\zeta$-argument). These notes tell the
 story: the identity that makes it work, the little greedy algorithm that does the
 peeling, when it stops (a clean closed form) versus when it does not (an honest
-infinite product), a cheap way to compute it in $\log$-space, and the running
+infinite product), a cheap way to compute it in $\log$-space, a proof that the
+factorization itself is unique once written in canonical form, and the running
 example $\sum_n 1/(n\varphi(n))$ together with the harder target $1/\varphi(n)^2$.
 R.~J.~Mathar's survey \cite{Mathar2011} turns out to set up exactly the same
 construction, so we use it to calibrate before pushing further.
@@ -236,7 +238,7 @@ $\prod_{m\ge1}(1-q^{s+m})$) leaves not $1$ but
    =1-\frac{q^{\,2s+4}}{(1-q)(1-q^{2})}+\cdots,
 \]
 so a genuine $u=2$ layer opens up, its first factor of argument $2s+4$ (leading term
-$-q^{2s+4}$, hence the $1+$ branch, contributing $\zeta(4s+8)/\zeta(2s+4)$), and
+$-q^{\,2s+4}$, hence the $1+$ branch, contributing $\zeta(4s+8)/\zeta(2s+4)$), and
 $u=3,4,\dots$ follow. By Theorem~\ref{thm:termination} the obstruction is the
 numerator $1-q+q^{\,s+2}$: it is not a single admissible binomial (it carries the
 $s$-free $1-q$ \emph{and} the shifted $q^{\,s+2}$), the same way Mathar's $\varphi^2(n)$
@@ -324,7 +326,9 @@ Mathar reports an infinite product (his eq.~(3.79)):
 \end{align}
 The exponents $2,1,1,2,2,4,2,3,8,5,2,6,16,16,8,2,\dots$ are exactly the sort of
 sequence our extractor should reproduce. With 16 published terms, this is a fully
-independent check to run before trusting the code on anything new.
+independent check to run before trusting the code on anything new. The mixed signs
+here look like a different factorization from the code's single-sign output;
+\S\ref{sec:uniqueness} shows the difference is presentation only.
 
 \begin{remark}
 $\varphi^2(n)$ (pointwise square) is \emph{not} our eventual target
@@ -424,6 +428,7 @@ $\prod_p(1+q^{s})=\zeta(s)/\zeta(2s)$ and $\prod_p(1-q^{s})^{-1}=\zeta(s)$ combi
 $\zeta(s)^2/\zeta(2s)$.
 
 \subsection{Where it fails --- and it is always the numerator's fault}
+\label{sec:where-it-fails}
 
 The non-terminating cases all fail Theorem~\ref{thm:termination} in the
 \emph{numerator}:
@@ -506,32 +511,68 @@ It is.
 \label{sec:seed-log}
 
 Both $\log\mathrm{Num}$ and $\log\mathrm{Den}$ are computed once, before the sweep
-begins, and each deserves its own closed form: for \emph{any} integer polynomial
-$P(q)=1+a_1q+\cdots+a_dq^d$ (so either $\mathrm{Num}$ or $\mathrm{Den}$), the
-coefficients of $\log P$ satisfy a linear recursion of order $d$ whose coefficients
-are $P$'s own --- no power-series division, and no factoring of $P$, is needed at
-all.
+begins, and each deserves its own closed form. The right way to see it is through
+the correspondence between linear recursions and rational generating functions: a
+sequence satisfies a fixed-order, constant-coefficient linear recursion (a
+``C-finite'' sequence) if and only if its ordinary generating function is rational.
+Now $\log B$ is not rational --- but its logarithmic derivative is, and it splits
+over $\mathrm{Num}/\mathrm{Den}$: $B'/B=\mathrm{Num}'/\mathrm{Num}-\mathrm{Den}'/\mathrm{Den}$.
+So the rescaled log coefficients have a rational generating function, hence a
+fixed-order recursion, and the recursion's coefficients come straight from
+$\mathrm{Num}\cdot\mathrm{Den}$.
 
-\begin{proposition}[Seed logarithm via Newton's identities]
+\begin{proposition}[Seed logarithm from the recursion side]
 \label{prop:seed-log}
-Let $P(q)=1+a_1q+\cdots+a_dq^d$, write $\log P=\sum_{k\ge1}c_kq^k$, and set
-$b_k:=k\,c_k$. Then, with the convention $a_k:=0$ for $k>d$,
+Let $\mathrm{Num},\mathrm{Den}\in\mathbb{Z}[q]$ have constant term $1$, let
+$B=\mathrm{Num}/\mathrm{Den}$, write $\log B=\sum_{k\ge1}\beta_k q^k$, and set
+$b_k:=k\beta_k$. Let $\mathrm{Num}\cdot\mathrm{Den}=1+e_1q+\cdots+e_Dq^D$,
+$D=\deg\mathrm{Num}+\deg\mathrm{Den}$, and let
+$R=\mathrm{Num}'\cdot\mathrm{Den}-\mathrm{Den}'\cdot\mathrm{Num}$, with
+$\rho_k:=[q^{k-1}]R$. Then every $b_k$ is an integer, and
+\[
+b_k+\sum_{i=1}^{\min(D,k-1)}e_i\,b_{k-i}=\rho_k\qquad(k\ge1),
+\]
+where $\rho_k=0$ for $k>D$. In particular, after a transient of length $D$,
+\[
+b_k=-\sum_{i=1}^{D}e_i\,b_{k-i}\qquad(k>D),
+\]
+a constant-coefficient linear recursion of order $D$ whose coefficients are those
+of $\mathrm{Num}\cdot\mathrm{Den}$.
+\end{proposition}
+
+\begin{proof}
+Since $B\in1+q\mathbb{Z}[[q]]$, also $B'\in\mathbb{Z}[[q]]$ and
+$B^{-1}\in\mathbb{Z}[[q]]$, so $B'/B\in\mathbb{Z}[[q]]$; its coefficients are exactly
+the $b_k$ (as $B'/B=\sum_{k\ge1}b_kq^{k-1}$), hence $b_k\in\mathbb{Z}$ for all $k$.
+Moreover
+\[
+\frac{B'}{B}\cdot(\mathrm{Num}\cdot\mathrm{Den})
+=\mathrm{Num}'\cdot\mathrm{Den}-\mathrm{Den}'\cdot\mathrm{Num}=R,
+\]
+and $R$ is a polynomial of degree at most $D-1$. Comparing coefficients of
+$q^{k-1}$ on both sides gives the displayed relation; $\rho_k=0$ for $k>D$ is
+$\deg R\le D-1$, and the pure recursion is the case $k>D$.
+\end{proof}
+
+\begin{corollary}[Seed logarithm via Newton's identities]
+\label{cor:seed-log-newton}
+Let $P(q)=1+a_1q+\cdots+a_dq^d$, write $\log P=\sum_{k\ge1}\beta_kq^k$, and set
+$b_k:=k\beta_k$. Then, with the convention $a_k:=0$ for $k>d$,
 \[
 b_k \;=\; k\,a_k \;-\; \sum_{j=1}^{k-1} a_{k-j}\,b_j \qquad(1\le k\le d),
 \]
 \[
 b_k \;=\; -\sum_{i=1}^{d} a_i\,b_{k-i} \qquad(k>d).
 \]
-\end{proposition}
+\end{corollary}
 
 \begin{proof}
-Differentiate $L=\log P$: since $L'P=P'$, comparing coefficients of $q^{k-1}$ on
-both sides gives
-\[
-\sum_{j=1}^{k} j\,c_j\,a_{k-j} \;=\; [q^{k-1}]P' \;=\; k\,a_k\ \ (k\le d;\ 0\text{ if }k>d),
-\]
-using $a_0=1$. Isolating the $j=k$ term (where $a_{k-j}=a_0=1$) and writing
-$b_j=jc_j$ gives exactly the two displayed recursions.
+Apply Proposition~\ref{prop:seed-log} with $\mathrm{Num}=P$, $\mathrm{Den}=1$: then
+$\mathrm{Num}\cdot\mathrm{Den}=P$, so $e_i=a_i$ and $D=d$, while $R=P'$, so
+$\rho_k=k\,a_k$ for $k\le d$ and $\rho_k=0$ for $k>d$. The relation of the
+proposition becomes $b_k+\sum_{i=1}^{k-1}a_i b_{k-i}=k a_k$ for $k\le d$
+(reindexing the sum gives the displayed transient) and
+$b_k=-\sum_{i=1}^d a_i b_{k-i}$ for $k>d$.
 \end{proof}
 
 For $k>d$ this is a genuine \emph{constant-coefficient} order-$d$ recursion ---
@@ -541,18 +582,56 @@ already on the table confirm it directly: for $\mathrm{Num}=1-q+q^3$
 ($a_1=-1,a_2=0,a_3=1$, $d=3$) it collapses to $b_k=b_{k-1}-b_{k-3}$ for $k>3$, and
 running it from $b_1=-1,\,b_2=-1,\,b_3=2$ reproduces exactly the
 $\log\mathrm{Num}=-q-\tfrac12q^2+\tfrac23q^3+\tfrac34q^4+\cdots$ quoted in the
-worked micro-example below ($b_4=b_3-b_1=3\Rightarrow c_4=\tfrac34$). Likewise for
+worked micro-example below ($b_4=b_3-b_1=3\Rightarrow\beta_4=\tfrac34$). Likewise for
 $\mathrm{Den}=1-q-q^2+q^3$ ($a_1=-1,a_2=-1,a_3=1$) the recursion is
 $b_k=b_{k-1}+b_{k-2}-b_{k-3}$ for $k>3$, reproducing
 $\log\mathrm{Den}=-q-\tfrac32q^2-\tfrac13q^3-\tfrac34q^4+\cdots$ term for term.
 
 \begin{remark}
-This is why the seed step never becomes the bottleneck: it costs $O(d)$ arithmetic
-operations per coefficient, with $d=\deg\mathrm{Num}$ or $\deg\mathrm{Den}$ --- a
-small constant fixed by the target (3, 5, \ldots), not growing with how far the
-sweep is run --- rather than the $O(k)$ a generic power-series
+This is why the seed step never becomes the bottleneck: it costs $O(D)$ arithmetic
+operations per coefficient, with $D=\deg\mathrm{Num}+\deg\mathrm{Den}$ --- a small
+constant fixed by the target (6 for the running example), not growing with how far
+the sweep is run --- rather than the $O(k)$ a generic power-series
 reciprocal/derivative/integrate computation would cost for the $k$-th coefficient.
 See the Cost discussion below for how this combines with the sparse peeling step.
+\end{remark}
+
+\begin{remark}[The recursion is ring-agnostic; only integrality needs $\mathbb{Z}$]
+Nothing in the proof of Proposition~\ref{prop:seed-log} uses that the coefficients
+are integers, except for the conclusion $b_k\in\mathbb{Z}$: the recursion itself
+holds over any commutative ring $R$, for $\mathrm{Num},\mathrm{Den}\in R[q]$ with
+constant term $1$ (the only point is that $\mathrm{Num}\cdot\mathrm{Den}$ is then a
+unit in $R[[q]]$). Integrality is the one part that needs $\mathbb{Z}$. That
+separation is what will let the same machinery handle the $1/\varphi(n)^2$ target of
+\S\ref{sec:target}: there the numerator coefficient
+$\frac{2p-1}{(p-1)^2p^2}$ is a rational function of $p$, not integral in the naive
+variable $q$ --- but the seed recursion still runs, over the ring $\mathbb{Q}(p)$
+(or the ring generated by that coefficient), and computes the seed exactly. What
+does \emph{not} carry over as stated is the integer-read lemma of the sweep
+(Lemma~\ref{lem:integer}): for the target the reads live in the larger ring, and
+the right replacement for ``read an integer'' is part of that target's work. The
+engine generalizes; the integrality is a convenience.
+\end{remark}
+
+\begin{remark}[A second reason the coefficients are integers: the roots]
+There is a second, independent reason the $b_k$ are integers, and it is Newton's
+identities in their original form. Let $P(q)=1+a_1q+\cdots+a_dq^d\in\mathbb{Z}[q]$
+and let $P^*(t)=t^dP(1/t)=t^d+a_1t^{d-1}+\cdots+a_d$ be its reciprocal polynomial
+--- monic, with integer coefficients. If $\alpha_1,\dots,\alpha_d$ are its roots,
+then $P(q)=\prod_{i=1}^d(1-\alpha_iq)$, so
+\[
+\log P=-\sum_{k\ge1}\frac{1}{k}\Big(\sum_{i=1}^d\alpha_i^k\Big)q^k,
+\qquad\text{i.e.}\qquad b_k=-\sum_{i=1}^d\alpha_i^k.
+\]
+Each $\alpha_i$ is an algebraic integer, so each power sum $\sum_i\alpha_i^k$ is an
+algebraic integer; it is also rational (it equals $b_k$, computed from $P$'s
+coefficients without ever mentioning a root), hence an integer. For
+$B=\mathrm{Num}/\mathrm{Den}$, $b_k$ is the difference of the two power sums. This
+also names the growth quantified in the Cost discussion below: the dominant term is
+the reciprocal root of largest modulus, and for $\mathrm{Num}=1-q+q^3$ that is the
+complex pair of modulus $\sqrt{\rho}\approx1.151$, $\rho$ the plastic constant; for
+$\mathrm{Den}=(1-q)(1-q^2)$ the reciprocal roots are $\pm1$, on the unit circle,
+contributing only bounded oscillation.
 \end{remark}
 
 \subsection{Why the read is always an integer}
@@ -627,6 +706,125 @@ fraction in the raw log becomes a clean integer the moment the sweep is entitled
 read it. (The FORM demo \texttt{log\_expand.frm} prints exactly this: raw $L$ carries
 $\tfrac32 q^4$, the residual after peeling orders $2,3$ carries $q^4$.)
 
+\subsection{The sweep in closed form}
+\label{sec:sweep-closed-form}
+
+The greedy sweep of the previous subsections never needs to carry the residual
+series at all. The point is that the sweep is not really a series computation: it is
+a classical number-theoretic transform in disguise, and once it is named, every
+exponent can be read off from the seed alone.
+
+\paragraph{Bookkeeping: net exponents.} Let $r_k$ denote the value the greedy
+algorithm reads at order $k$ (the $c$ of the preceding subsections, renamed here to
+keep it distinct from the log coefficients $\beta_k$). Rewrite every $1+$ factor in
+terms of $1-$ factors,
+\[
+1+q^k=\frac{1-q^{2k}}{1-q^k},
+\]
+and define the \emph{net exponent} $e_k$ by writing the whole of $B$ in $1-$ form,
+\[
+B=\prod_{k\ge1}(1-q^k)^{-e_k},
+\]
+so that $\prod_p B=\prod_k\zeta(k)^{e_k}$: $e_k$ is the net total of $\zeta(k)$ in
+the value, after all cancellations. The greedy read and the net exponent differ by
+exactly the deferred contribution of a $1+$ fold at half the order: folding
+$(1+q^k)^{-r_k}$ with $r_k<0$ contributes
+$(1-q^k)^{-r_k}(1-q^{2k})^{r_k}$ to $B$ (in the $B=\prod_k f_k^{-1}$ bookkeeping,
+where $f_k$ is the factor folded at order $k$), so
+\begin{equation}
+\label{eq:net-vs-read}
+e_k = r_k + \begin{cases} -r_{k/2} & \text{$k$ even and $r_{k/2}<0$,} \\ 0 & \text{otherwise,} \end{cases}
+\end{equation}
+i.e.\ a negative read at order $k/2$ deposits $-r_{k/2}$ of net exponent at order
+$k$, on top of whatever order $k$ reads for itself. In the running example the first
+place this bites is order $16$: the read there is $r_{16}=-1$, but $r_8=-1$ deposits
+$+1$, so the net exponent is $e_{16}=0$. The anchor's $\zeta(16)$ is the truncated
+picture --- nine factors in, the deferred $+1$ from order $8$ is present and the
+cancelling $-1$ from order $16$ has not been read yet. Similarly $e_{20}=0$ while
+$r_{20}=-1$.
+
+\begin{proposition}[The sweep is M\"obius inversion]
+\label{prop:sweep-closed-form}
+Let $b_n=n\beta_n$ be the rescaled seed coefficients of \S\ref{sec:seed-log} and
+$e_n$ the net exponents defined above. Then
+\[
+b_n=\sum_{d\mid n}d\,e_d\qquad(n\ge1),
+\]
+and conversely
+\[
+e_n=\frac1n\sum_{d\mid n}\mu(n/d)\,b_d\qquad(n\ge1),
+\]
+where $\mu$ is the M\"obius function. In particular every $e_n$ is an integer, and
+$e_n$ is computable from the seed coefficients $b_d$, $d\mid n$, with no sweep and
+no residual series.
+\end{proposition}
+
+\begin{proof}
+From $B=\prod_k(1-q^k)^{-e_k}$,
+\[
+\log B=\sum_{k\ge1}e_k\sum_{m\ge1}\frac{q^{km}}{m},
+\]
+so the coefficient of $q^n$ in $\log B$ is
+$\beta_n=\sum_{d\mid n}e_d/(n/d)$, i.e.\ $b_n=n\beta_n=\sum_{d\mid n}d\,e_d$.
+M\"obius inversion over the divisibility poset gives the second formula.
+Integrality of the $e_n$ is not visible from the M\"obius formula alone --- the sum
+$\sum_{d\mid n}\mu(n/d)b_d$ must be divisible by $n$ --- but it follows from
+\eqref{eq:net-vs-read}: the $e_n$ are built from the greedy reads $r_n$, which are
+integers by Lemma~\ref{lem:integer}. So the divisibility
+$\sum_{d\mid n}\mu(n/d)b_d\equiv0\pmod n$ is Lemma~\ref{lem:integer} in
+divisor-sum form.
+\end{proof}
+
+The transform has several classical names, and they are all the same relation. It
+is M\"obius inversion, i.e.\ Dirichlet convolution with $\mu$: writing $a_d=d\,e_d$,
+the seed coefficients are $b=a*1$ and the net exponents are $a=b*\mu$. It is the
+plethystic logarithm: the $e_k$ are the coefficients of $\mathrm{PLog}\,B$, since
+$\log B=\sum_{m\ge1}\mathrm{PLog}\,B(q^m)/m$ with
+$\mathrm{PLog}\,B=\sum_k e_kq^k$. And the same divisor-sum shape is the necklace
+count $\frac1n\sum_{d\mid n}\mu(d)a^{n/d}$ and the Witt-vector ghost coordinates
+$w_n=\sum_{d\mid n}d\,x_d^{n/d}$ (here with the Frobenius twist $x_d\mapsto
+x_d^{n/d}$ dropped). The sweep was computing a plethystic logarithm all along;
+naming it is what lets us skip it.
+
+\begin{remark}[What this replaces]
+\begin{itemize}
+\item[(a)] \emph{Random access.} Any single exponent $e_n$ is computable from the
+$\tau(n)$ seed coefficients $b_d$, $d\mid n$ --- no sweeping through all prior
+orders, and no residual series to carry. (The seed coefficients themselves come
+from the $O(D)$ recursion of Proposition~\ref{prop:seed-log}.)
+\item[(b)] \emph{Integer arithmetic throughout.} The sweep's reads are integers, the
+net exponents are integers, and the M\"obius formula's division by $n$ always comes
+out even: $\sum_{d\mid n}\mu(n/d)b_d\equiv0\pmod n$ for all $n$, which is the
+integrality lemma (Lemma~\ref{lem:integer}) reappearing as a divisibility statement.
+\item[(c)] \emph{Cost.} Computing all net exponents to order $N$ costs
+$\sum_{n\le N}O(\tau(n))=O(N\log N)$ operations (divisor sums), with no series
+carried at all --- against $O(N^2)$ for the direct method; see the Cost discussion.
+\end{itemize}
+\end{remark}
+
+\begin{remark}[Numerical check]
+On the running example $B=(1-q+q^3)/(1-q-q^2+q^3)$ the seed coefficients from
+Proposition~\ref{prop:seed-log} (with
+$\mathrm{Num}\cdot\mathrm{Den}=1-2q+3q^3-2q^4-q^5+q^6$, so $D=6$) begin
+\[
+(b_1,\dots,b_8)=(0,2,3,6,5,5,0,-2),
+\]
+and the net exponents from Proposition~\ref{prop:sweep-closed-form} begin
+\[
+(e_1,\dots,e_{10})=(0,1,1,1,1,0,0,-1,-1,-1),
+\]
+so the first factors are $\zeta(2)\zeta(3)\zeta(4)\zeta(5)/[\zeta(8)\zeta(9)\zeta(10)]$,
+as in \S\ref{sec:anchor}. The reads and the net exponents first differ at order
+$16$ ($r_{16}=-1$, $e_{16}=0$) and order $18$ ($r_{18}=-2$, $e_{18}=-1$). This route
+was checked against an independent direct computation in Python (exact rational
+arithmetic: formal power series for $\log B$, then the greedy sweep of
+\S\ref{sec:algo} implemented from scratch) through order $300$: the seed
+coefficients, the reads, and the net exponents agree exactly, and the truncated
+product $\prod_{k\le50}\zeta(k)^{e_k}$ reproduces $2.2038566$. The cross-checks
+against the FORM dense driver and the Haskell log-stream extractor were not re-run
+here; see the last item in ``Where this is going''.
+\end{remark}
+
 \subsection{Cost}
 
 Per factor at power $k$, updating $R$ to working order $N$ touches only the
@@ -638,18 +836,199 @@ keep denominators small, though that is an optimization, not a necessity. In
 practice the truncated-stream implementation produces 50 factors in a blink where
 the dense FORM expansion hangs.
 
-The seed step --- computing $\log\mathrm{Num}$ and $\log\mathrm{Den}$ before the
-sweep starts --- used to be the one place a generic power-series computation was
-unavoidable, at $O(k)$ per coefficient. Proposition~\ref{prop:seed-log} removes
-even that: since $\mathrm{Num}$ and $\mathrm{Den}$ are always finite polynomials of
-small fixed degree $d$, their logs cost $O(d)$ per coefficient, not $O(k)$.
-Combined with the $O(N/k)$ sparse peeling above, the whole log-stream method is
-$O(1)$ amortized per order, with no dependence on how far $N$ is pushed.
+Where the cost was is the residual itself. The direct method carries the running
+numerator as a dense polynomial of degree $\sim N$ and convolves it at every fold
+--- $O(N)$ work per fold, $O(N^2)$ in total to reach order $N$. The log-stream cuts
+each fold to $O(N/k)$, so the peeling to order $N$ costs
+$\sum_{k\le N}O(N/k)=O(N\log N)$ in total, $O(\log N)$ amortized per order. And the
+closed form of \S\ref{sec:sweep-closed-form} removes the residual altogether: each
+net exponent $e_n$ needs only the seed coefficients at the divisors of $n$, so all
+exponents to order $N$ cost $\sum_{n\le N}O(\tau(n))=O(N\log N)$ operations with no
+series carried at all --- and any single exponent is available without sweeping. The
+seed step costs $O(D)$ per coefficient by Proposition~\ref{prop:seed-log}, since
+$\mathrm{Num}$ and $\mathrm{Den}$ are finite polynomials of small fixed degree.
 \texttt{extractor\_logstream.hs} is a runnable, genuinely lazy (no fixed $N$ at
 all) implementation of exactly this --- its \texttt{polyLog} follows
-Proposition~\ref{prop:seed-log} --- and it reached order 42 of
+Corollary~\ref{cor:seed-log-newton} --- and it reached order 42 of
 \S\ref{sec:target}'s $1/\varphi(n)^2$ target in well under a second, where the
 dense FORM driver had not finished order 25 after two minutes.
+
+But the operation count is not the whole cost, and here there is a caveat that no
+method escapes. For a non-terminating target the exponents themselves grow
+geometrically, at a rate set by a root of the numerator --- so the bit-level cost has
+a quadratic lower bound regardless of method. For the running example the growth
+rate is $\sqrt{\rho}\approx1.151$ per order, $\rho\approx1.3247$ the plastic
+constant: the dominant singularity of $\log B$ is the complex pair of reciprocal
+roots of $\mathrm{Num}=1-q+q^3$, of modulus $\sqrt{\rho}$ (see the roots remark in
+\S\ref{sec:seed-log}), and a fit of $\log|b_n|$ against $n$ over $n\in[100,300]$
+gives slope $0.1406=\ln\sqrt{\rho}$, with $|b_n|^{1/n}$ oscillating around
+$\sqrt{\rho}$ (median $1.153$ over $n\in[200,300]$). So $|e_n|$ has $\sim0.20\,n$
+bits, and writing out all exponents to order $N$ takes $\Theta(N^2)$ bits --- the
+output itself is quadratic, so any method pays $\Omega(N^2)$ at the bit level. The
+denominator contributes nothing to this: its roots $\pm1$ are on the unit circle, so
+the coefficients of $\log\mathrm{Den}$ are bounded. It is the numerator's fault, in
+the cost as in the termination (\S\ref{sec:where-it-fails}).
+
+\section{Uniqueness of the factorization}
+\label{sec:uniqueness}
+
+The notes so far have treated the factorization as a procedure with choices: at a
+negative read, emit a $1+$ factor or a $1-$ factor with negative exponent; Mathar's
+product \eqref{eq:mathar-phi2} mixes signs where the code emits a single sign; an
+order can be approached ``from above'' or ``from below''. The claim of this section
+is that all of those choices are presentation only: once everything is written with
+$1-$ factors, the factorization is unique. The greedy algorithm does not make
+choices; it reads the canonical exponents.
+
+Fix $A=\mathbb{Q}((q))$, $x=q^s$, and $B\in1+x\cdot A[[x]]$. The factors are
+$(1-x^uq^l)$ with $u\ge1$ and, for each $u$, $l$ bounded below. (Warning on
+notation: the master factorization \eqref{eq:master-factorization} writes the factor
+as $(1-q^{us-l})$; the $l$ there is the negative of the $l$ here. Here the
+$\zeta$-argument is $a=us+l$.) The Bell series of these notes satisfy the hypothesis:
+$[x^0]\mathcal{T}[a](s)=a(1)=1$. The hypothesis is also sharp: every factor has
+$x^0$-coefficient $1$, so the product does too.
+
+\begin{theorem}[Uniqueness of the canonical factorization]
+\label{thm:uniqueness}
+Let $A=\mathbb{Q}((q))$ and $B\in1+x\cdot A[[x]]$, with $x=q^s$. Then there is a
+unique family of rationals $e_{u,l}$ ($u\ge1$, and for each $u$, $l$ bounded below)
+such that
+\[
+B=\prod_{u,l}(1-x^uq^l)^{-e_{u,l}}
+\]
+as an identity of formal series.
+\end{theorem}
+
+\begin{proof}
+Take logarithms and collect the $x$-degree. For each $u\ge1$ put
+$E_u(t)=\sum_l e_{u,l}t^l\in A$; then
+\[
+\log B=\sum_{u\ge1}\sum_{m\ge1}\frac1m\,E_u(q^m)\,x^{um},
+\]
+so with $\Lambda_U(q):=[x^U]\log B$,
+\begin{equation}
+\label{eq:two-var-divisor}
+\Lambda_U(q)=\sum_{u\mid U}\frac{u}{U}\,E_u(q^{U/u})\qquad(U\ge1).
+\end{equation}
+This is triangular in $U$: the term $u=U$ is $E_U(q)$ itself, so
+\[
+E_U(q)=\Lambda_U(q)-\sum_{\substack{u\mid U\\u<U}}\frac{u}{U}\,E_u(q^{U/u}),
+\]
+and since $E_u(q^m)\in A$ whenever $E_u\in A$, induction on $U$ determines every
+$E_u$ uniquely from $\log B$ --- which proves uniqueness. For existence, define the
+$E_u$ by this recursion and form the product (well-defined as a formal series: at
+fixed $x$-degree only finitely many $u$ contribute, and within fixed $u$ the product
+over $l$ converges $q$-adically since $E_u(q)$ is a Laurent series): its logarithm
+is $\sum_{u,m}\frac1mE_u(q^m)x^{um}$, whose $x^U$-coefficient is
+\eqref{eq:two-var-divisor}, hence $\Lambda_U(q)$, by construction; so the product
+has the same logarithm as $B$, and both have constant term $1$, hence they are
+equal. The order is increasing $u$ (the $x$-degree); within fixed $u$ all $l$ are
+read at once, as the Laurent series $E_u(q)$ --- factors at the same $u$ do not
+interfere, since each first appears in a different $q$-power of the $x^u$-coefficient,
+and a factor at level $u$ reaches higher $x$-degrees only through its $m\ge2$
+multiples. The tie-break (increasing $l$, so increasing $\zeta$-argument $a=us+l$)
+is a listing convention.
+\end{proof}
+
+\begin{proposition}[Integrality]
+\label{prop:unique-integral}
+If $B$ has integer coefficients, i.e.\ $B\in1+x\cdot\mathbb{Z}[[q]][[x]]$, then
+every $e_{u,l}$ is an integer.
+\end{proposition}
+
+\begin{proof}
+Induction on $U$. Assume $E_u\in\mathbb{Z}[[q]]$ for $u<U$ (so in particular each
+$e_{u,l}\in\mathbb{Z}$, and $e_{u,l}=0$ for $l<0$). The residual
+$S_U=B/\prod_{u<U,l}(1-x^uq^l)^{-e_{u,l}}$ has integer coefficients --- each factor
+does, and at fixed $x$-degree and fixed $q$-degree only finitely many $l$'s can
+contribute, so the product over $l$ is a well-defined integer series --- and
+$S_U\equiv1\pmod{x^U}$, since the peeled factors account for all $x$-degrees below
+$U$ (their logs cancel the corresponding coefficients of $\log B$ by the inversion
+above). Write $S_U=1+Y$ with $Y$ of $x$-order $\ge U$; then
+$\log(1+Y)\equiv Y\pmod{Y^2}$ and $Y^2$ has $x$-order $\ge2U>U$, so
+$[x^U]\log S_U=[x^U]S_U\in\mathbb{Z}[[q]]$. But $[x^U]\log S_U=E_U(q)$ by the
+inversion, so $E_U(q)\in\mathbb{Z}[[q]]$ and $e_{U,l}\in\mathbb{Z}$ for all $l$.
+This is the two-variable form of Lemma~\ref{lem:integer}: the $x^U$-coefficient of
+the log is the $x^U$-coefficient of the series, because the residual is $1$ below
+order $U$.
+\end{proof}
+
+\paragraph{Relation to the closed-form sweep.} Equation~\eqref{eq:two-var-divisor}
+is the two-variable version of the divisor-sum of
+Proposition~\ref{prop:sweep-closed-form}: the rescaled log coefficients $\Lambda_U$
+are divisor-sums of the $E_u$, with the twist that $E_u$ is evaluated at $q^{U/u}$
+rather than at $q$. That twist --- a Frobenius substitution --- is what makes the
+two-variable inversion a recursion rather than a closed M\"obius formula; on the
+$s=1$ slice below, the twist collapses and the plain M\"obius inversion of
+\S\ref{sec:sweep-closed-form} returns.
+
+\paragraph{The $1+$ branch and Mathar's mixed signs.} A $1+$ factor is two $1-$
+factors: $(1+x^uq^l)=(1-x^{2u}q^{2l})/(1-x^uq^l)$. So emitting
+$(1+x^uq^l)^{\gamma}$ instead of $(1-x^uq^l)^{-\gamma}$ moves exponent $\gamma$
+from order $(u,l)$ to order $(2u,2l)$ --- the deferred contribution of
+\S\ref{sec:sweep-closed-form}. Mathar's mixed-sign product \eqref{eq:mathar-phi2} is
+the same factorization with some $1+$ factors left unsplit; the code's single-sign
+output is the same factorization with the opposite presentation choice at negative
+reads. Both expand to the same canonical exponents $e_{u,l}$ of
+Theorem~\ref{thm:uniqueness}. Approaching an order ``from above'' or ``from below''
+likewise changes only the presentation: at a fixed truncation the two presentations
+differ in how the tail is distributed --- the $1+$ split pushes exponent to double
+the order, possibly beyond the truncation --- but the canonical exponents agree. The
+apparent non-uniqueness is presentation only.
+
+\paragraph{The $s=1$ slice.} Set $x=q$. Each factor $(1-x^uq^l)$ becomes
+$(1-q^{u+l})$, so the canonical factorization collapses to
+\[
+B|_{s=1}=\prod_{n\ge1}(1-q^n)^{-e^{(1)}_n},
+\qquad e^{(1)}_n=\sum_{u+l=n}e_{u,l},
+\]
+the net exponent at each $q$-power being the sum over the fiber
+$\{(u,l):u+l=n\}$. The fiber sum is finite provided the lowest $\zeta$-argument in
+layer $u$ tends to infinity with $u$ --- i.e.\ $L_u+u\to\infty$, where $L_u$ is the
+lowest $q$-power in $E_u(q)$ --- and then the divisor-sum of
+Proposition~\ref{prop:sweep-closed-form} holds for the collapsed exponents,
+$b^{(1)}_n=\sum_{d\mid n}d\,e^{(1)}_d$. This is exactly the ``net exponent of each
+$\zeta(k)$ is itself a sum over layers'' observed in the remark ``Well-behaved
+value, irregular pattern'' of \S\ref{sec:transform-invphi}. (In the master
+factorization's notation, where the factor is written $(1-q^{us-l})$, the collapse
+is $(u,l)\mapsto u-l$.)
+
+For the running example the hypothesis is verified, not assumed: for
+$B=\mathcal{T}[1/\varphi](s)$,
+\[
+\Lambda_U(q)=\frac{(-1)^{U-1}q^{2U}}{U(1-q)^U}+\frac{q^U}{U},
+\]
+which has lowest $q$-power exactly $U$, and induction on the inversion formula gives
+$L_U\ge U$ for all $U$ (computed to $U=12$:
+$L_u=1,4,7,9,11,13,15,17,19,21,23,25$, so the lowest argument $u+L_u$ is $3u+1$
+for $u\ge3$). Hence the fiber sums are finite, the slice formula holds, and the
+fiber sums were checked against the single-variable net exponents $e_n$ for
+$n\le24$.
+
+\begin{remark}[What is proved, and what is flagged]
+The uniqueness, existence (Theorem~\ref{thm:uniqueness}), and integrality
+(Proposition~\ref{prop:unique-integral}) above are proved in full generality for
+$B\in1+x\cdot A[[x]]$. The $s=1$ collapse is proved under the layer-growth
+hypothesis ($L_u+u\to\infty$); it holds for the running example, as shown, and it
+is the expected behaviour for the Bell series in these notes, but it is not a formal
+consequence of $B\in1+x\cdot A[[x]]$ alone --- a $B$ whose $E_u$ reach arbitrarily
+far down in $q$ would break the slice, and no such $B$ is ruled out by the
+hypotheses of Theorem~\ref{thm:uniqueness}. We flag the gap rather than assume it:
+for the targets in these notes the layer arguments grow, and the growth is checked
+where it is used.
+\end{remark}
+
+\begin{remark}[Termination is judged in canonical form]
+The sign-convention remark of \S\ref{sec:termination} --- the greedy with the $1+$
+branch runs forever on input $1-q$, doubling the order at every step --- is a
+presentation artifact in this light: on the $s=1$ slice, the canonical factorization
+of $1-q$ is the single factor $(1-q^1)$ with net exponent $e_1=-1$, and the $1+$
+presentation is infinite only because each $1+$ split pushes exponent to double the
+order. Theorem~\ref{thm:termination} should be read in canonical form: it is the
+canonical factorization that terminates or not, and the $1+$ branch must be allowed
+to emit $(1-q^{a})^{\gamma}$ with $\gamma<0$ (as that remark already says) precisely
+so the driver's halting matches the canonical one.
+\end{remark}
 
 \section{The actual target: $1/\varphi(n)^2$}
 \label{sec:target}
@@ -690,7 +1069,7 @@ pattern-matches on. Two ways out:
 
 \begin{itemize}
 \item expand that coefficient as a series in $1/p$,
-$\frac{2p-1}{(p-1)^2p^2}=\sum_k c_k p^{-k}$, and let each term seed its own zeta
+$\frac{2p-1}{(p-1)^2p^2}=\sum_k \kappa_k p^{-k}$, and let each term seed its own zeta
 factor --- so the ``numerator'' is really a full power series in $q$ whose
 $p$-dependence at each order must be decomposed into $p$-power monomials; or
 \item there is no finite factorization and the extraction is a genuinely infinite,
@@ -713,6 +1092,10 @@ sequence.
 \item Search OEIS for that sequence --- cheap and effective.
 \item Only after (2)--(3) succeed, write the closed-form (or asymptotic
 infinite-product) statement for $1/\varphi(n)^2$ as a theorem with proof.
+\item Cross-check the closed-form route of \S\ref{sec:sweep-closed-form} against the
+FORM dense driver and the Haskell log-stream extractor to a few hundred orders. (So
+far it has been checked only against an independent direct Python computation
+through order $300$; see the numerical-check remark there.)
 \end{enumerate}
 
 \begin{thebibliography}{9}
